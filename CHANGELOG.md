@@ -5,6 +5,33 @@ Todos los cambios notables de este proyecto se documentan en este archivo.
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/),
 y este proyecto usa [Versionado Semántico](https://semver.org/lang/es/) (sin prefijo `v`, ej. `1.0.0`).
 
+## [1.9.1] - 2026-12-03
+
+Tests de los módulos con dinero y bloqueos, y un único vocabulario de estado en limpieza, baños y catálogos.
+
+### Added
+
+- Tests de caracterización de servicio de baño (cobro desde el precio real, contado o folio, insumo, cancelación con reversos, ocupación única), ventas (precio y total desde la BD, stock, pago mixto, anulación única) y folio de equipaje (monto desde el precio real, cargo y pago, ticket consecutivo).
+- Helpers de presentación de estado: `AsignacionLimpiezaController::estadoAsignacion()`, `BanoController::estadoBano()` y `EstadoActivo::ui()` (`services/EstadoActivo.php`).
+
+### Changed
+
+- Los dashboards de recepcionista y de limpieza, el listado de limpieza, el de baños y los catálogos (clientes, tarifas, tipos de habitación, categorías, pisos, precios de equipaje) usan esos helpers en lugar de un `switch` o un ternario propio. Efecto visible: una habitación ocupada se pinta en amarillo en el dashboard del recepcionista (antes rojo), «en progreso» es azul en todas las pantallas de limpieza y un registro inactivo de un catálogo es gris (antes rojo).
+
+- `phpstan.neon` escanea `libs/TCPDF-main`, así que desaparecen del baseline los errores «TCPDF not found» de los recibos (182 → 173 entradas).
+
+### Fixed
+
+- `VentaController::obtenerIconoMetodoPago()` ya no aplica `?? ''` a un parámetro que nunca es nulo (el método de pago de `pagoventa` es `NOT NULL`).
+
+### Removed
+
+- `HabitacionController::badgeEstadoLimpieza()`, sustituido por `AsignacionLimpiezaController::estadoAsignacion()`.
+
+### Docs
+
+- `CLAUDE.md` y `PROMPTS.md` documentan los tres helpers de estado y el alcance actual de los tests; la plantilla de módulo nuevo de `PROMPTS.md` ya no pide una migración SQL (el esquema se edita en `db_hotel_flow.sql` y el `ALTER` para bases desplegadas va en el CHANGELOG).
+
 ## [1.9.0] - 2026-11-15
 
 Calidad y mantenimiento del código: análisis estático, tests, CI, consultas por día con índices y guardas de permisos centralizadas.
