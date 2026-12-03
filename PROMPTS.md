@@ -58,7 +58,8 @@ _______________
 - Datos complejos de PHP a JS via atributos data-* (nunca <script> inline con variables); CSS/JS de vista via $module_styles/$module_scripts (nunca <link>/<script>/<style> embebido)
 - Proyecto single-theme (sin dark-mode): un fix de contraste lleva un solo valor validado >=4.5:1 sobre el fondo claro de AdminLTE, sin bloques prefers-color-scheme
 - Estado y etiqueta de tarifa de recepcion salen de helpers unicos de RecepcionController (estadoRecepcion, estadoDerivado, etiquetaTarifa); ninguna vista repite un switch de estado
-- Igual en habitaciones: HabitacionController::estadoHabitacion / estadosHabitacion / badgeEstadoOcupacion / badgeEstadoLimpieza; el cambio de estado es un flujo unico (cambiar-estado-habitaciones.js, enlace delegado a .cambiar-estado)
+- Igual en habitaciones: HabitacionController::estadoHabitacion / estadosHabitacion / badgeEstadoOcupacion; el cambio de estado es un flujo unico (cambiar-estado-habitaciones.js, enlace delegado a .cambiar-estado)
+- Estado de limpieza, baño y catalogos activo/inactivo: AsignacionLimpiezaController::estadoAsignacion, BanoController::estadoBano y EstadoActivo::ui (services/EstadoActivo.php); ninguna vista (listados, dashboards, show) escribe un switch ni un ternario de estado ni hardcodea badge-*; inactivo es gris, no rojo
 - Almacenamiento de equipaje: el estado (incl. el derivado `vencido` con `EQUIPAJE_DIAS_ALERTA`) sale de AlmacenamientoEquipajeController::estadoEquipaje / estadoDerivado / decorarEstados — ninguna vista escribe un switch de estado; el folio usa Pago::registrarLineaEquipaje / getByEquipaje (UI de solo lectura) y el monto siempre se recalcula en el servidor desde el precio real en BD
 - Equipaje (cont.): filtros, acciones de estado y editabilidad salen de AlmacenamientoEquipajeController::estadosFiltro / accionesEstado / esEditable, y el historial de armarTimeline() (la vista solo pinta); el cambio de estado es POST con csrf_token en el body (cambiar-estado-equipajes.js, contrato dual), nunca GET con token en la URL; eventos de Bootstrap 4 con jQuery, no addEventListener; las columnas Acciones de DataTables llevan responsivePriority; al sobrescribir componentes de AdminLTE verificar el color computado en navegador
 - Ventas = ledger `pagoventa` (append-only) como fuente de verdad del cobro con `venta.metodopago/pagorecibido/cambio` como cache derivado recalculado en la misma transaccion; vocabulario de metodos = Efectivo / QR / Otros (mas 'Mixto'); idusuario siempre de $_SESSION['usuario_id'], nunca del cliente; `venta.idcliente` es nullable — ventas sin cliente se muestran como "Consumidor Final"
@@ -250,7 +251,7 @@ Criterios de aceptacion:
 - Definir controlador, modelo, vistas y JS del modulo
 - Aplicar validaciones, CSRF y permisos por rol/modulo
 - Reutilizar componentes existentes (layouts, utilidades JS, estilos)
-- Si se altera BD, incluir migracion SQL compatible con database/db_hotel_flow.sql
+- Si se altera BD, editar directo database/db_hotel_flow.sql (y seed.sql); no hay carpeta de migraciones, y el ALTER para bases ya desplegadas va en el CHANGELOG
 
 [Formato de salida]
 1. Especificacion funcional corta

@@ -260,7 +260,7 @@ Las contribuciones son bienvenidas. Para colaborar:
 composer install                                 # solo PHPStan
 vendor/bin/phpstan analyse --memory-limit=1G     # nivel 1; el baseline congela los errores existentes
 php tests/preparar-bd.php                        # recrea db_hotel_flow_test desde database/db_hotel_flow.sql
-php tests/run.php                                # tests de caracterización
+php tests/run.php                                # tests de caracterización (recepción, compras, baño, ventas, equipaje)
 ```
 
 Los tests usan las credenciales de `.env` (o `TEST_DB_HOST`, `TEST_DB_USER` y `TEST_DB_PASS`) y solo tocan `db_hotel_flow_test`, nunca la base de datos real. El CI ejecuta ambos pasos en cada push y pull request.
