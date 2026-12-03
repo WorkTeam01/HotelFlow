@@ -4,6 +4,8 @@ includes:
 parameters:
     level: 1
     phpVersion: 80200
+    scanDirectories:
+        - libs/TCPDF-main
     paths:
         - config
         - controllers

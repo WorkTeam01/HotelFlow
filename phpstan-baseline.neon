@@ -157,12 +157,6 @@ parameters:
 			path: controllers/usuarios/procesar_actualizar_imagen.php
 
 		-
-			message: '#^Variable \$metodoPago on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.variable
-			count: 1
-			path: controllers/ventas/VentaController.php
-
-		-
 			message: '#^Variable \$URL might not be defined\.$#'
 			identifier: variable.undefined
 			count: 3
@@ -263,18 +257,6 @@ parameters:
 			identifier: variable.undefined
 			count: 1
 			path: views/almacenamiento-equipaje/partials/timeline-equipaje.php
-
-		-
-			message: '#^Constant PDF_CREATOR not found\.$#'
-			identifier: constant.notFound
-			count: 1
-			path: views/almacenamiento-equipaje/recibo.php
-
-		-
-			message: '#^Instantiated class TCPDF not found\.$#'
-			identifier: class.notFound
-			count: 1
-			path: views/almacenamiento-equipaje/recibo.php
 
 		-
 			message: '#^Variable \$APP_NAME might not be defined\.$#'
@@ -787,24 +769,6 @@ parameters:
 			path: views/recepcion/partials/tile-habitacion.php
 
 		-
-			message: '#^Anonymous function has invalid return type TCPDF\.$#'
-			identifier: class.notFound
-			count: 1
-			path: views/recepcion/recibo.php
-
-		-
-			message: '#^Constant PDF_CREATOR not found\.$#'
-			identifier: constant.notFound
-			count: 1
-			path: views/recepcion/recibo.php
-
-		-
-			message: '#^Instantiated class TCPDF not found\.$#'
-			identifier: class.notFound
-			count: 1
-			path: views/recepcion/recibo.php
-
-		-
 			message: '#^Variable \$APP_NAME might not be defined\.$#'
 			identifier: variable.undefined
 			count: 2
@@ -1067,24 +1031,6 @@ parameters:
 			identifier: variable.undefined
 			count: 1
 			path: views/ventas/partials/venta-resumen.php
-
-		-
-			message: '#^Anonymous function has invalid return type TCPDF\.$#'
-			identifier: class.notFound
-			count: 1
-			path: views/ventas/recibo.php
-
-		-
-			message: '#^Constant PDF_CREATOR not found\.$#'
-			identifier: constant.notFound
-			count: 1
-			path: views/ventas/recibo.php
-
-		-
-			message: '#^Instantiated class TCPDF not found\.$#'
-			identifier: class.notFound
-			count: 1
-			path: views/ventas/recibo.php
 
 		-
 			message: '#^Variable \$APP_NAME might not be defined\.$#'

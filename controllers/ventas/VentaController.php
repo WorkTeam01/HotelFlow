@@ -139,7 +139,7 @@ class VentaController
             'otros' => ['fas fa-hand-holding-usd', 'badge-secondary'],
         ];
 
-        return $mapa[strtolower(trim($metodoPago ?? ''))] ?? ['fas fa-coins', 'badge-secondary'];
+        return $mapa[strtolower(trim($metodoPago))] ?? ['fas fa-coins', 'badge-secondary'];
     }
 
     /**
