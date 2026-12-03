@@ -115,27 +115,9 @@ $estadisticas = $controller->getEstadisticas();
                                     $contador = 1;
                                     foreach ($banos as $bano) :
                                         $estado_actual = $bano['estado'];
-                                        $clase_estado = '';
-                                        $texto_estado = '';
-
-                                        switch ($estado_actual) {
-                                            case 'disponible':
-                                                $clase_estado = 'badge-success';
-                                                $texto_estado = 'Disponible';
-                                                break;
-                                            case 'mantenimiento':
-                                                $clase_estado = 'badge-warning';
-                                                $texto_estado = 'Mantenimiento';
-                                                break;
-                                            case 'fuera_servicio':
-                                                $clase_estado = 'badge-danger';
-                                                $texto_estado = 'Fuera de Servicio';
-                                                break;
-                                            default:
-                                                $clase_estado = 'badge-secondary';
-                                                $texto_estado = 'Desconocido';
-                                                break;
-                                        }
+                                        $ui_estado = BanoController::estadoBano($estado_actual);
+                                        $clase_estado = $ui_estado['badge'];
+                                        $texto_estado = $ui_estado['label'];
                                     ?>
                                         <tr>
                                             <td class="text-center"><?= $contador++; ?></td>

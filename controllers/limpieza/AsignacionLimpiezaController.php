@@ -27,6 +27,38 @@ class AsignacionLimpiezaController
     }
 
     /**
+     * Presentación única de un estado de asignación de limpieza: etiqueta, color, badge e icono.
+     * Fuente única para el listado, los dashboards y el historial de la habitación.
+     * Vocabulario: amarillo=pendiente, azul=en progreso, verde=completada, gris=verificada.
+     *
+     * @param string $estado Estado almacenado en asignaciones_limpieza.estado
+     * @return array{label:string,clase:string,badge:string,icono:string,orden:int}
+     */
+    public static function estadoAsignacion(string $estado): array
+    {
+        switch ($estado) {
+            case 'pendiente':
+                $ui = ['label' => 'Pendiente', 'clase' => 'warning', 'icono' => 'clock', 'orden' => 1];
+                break;
+            case 'enprogreso':
+                $ui = ['label' => 'En progreso', 'clase' => 'primary', 'icono' => 'sync-alt fa-spin', 'orden' => 2];
+                break;
+            case 'completada':
+                $ui = ['label' => 'Completada', 'clase' => 'success', 'icono' => 'check-circle', 'orden' => 3];
+                break;
+            case 'verificada':
+                $ui = ['label' => 'Verificada', 'clase' => 'secondary', 'icono' => 'clipboard-check', 'orden' => 4];
+                break;
+            default:
+                $ui = ['label' => ucfirst($estado), 'clase' => 'secondary', 'icono' => 'question-circle', 'orden' => 99];
+                break;
+        }
+
+        $ui['badge'] = 'badge-' . $ui['clase'];
+        return $ui;
+    }
+
+    /**
      * Muestra la lista de asignaciones de limpieza
      * 
      * @return array Lista de asignaciones de limpieza

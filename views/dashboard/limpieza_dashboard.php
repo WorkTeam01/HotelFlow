@@ -1,3 +1,4 @@
+<?php require_once __DIR__ . '/../../controllers/limpieza/AsignacionLimpiezaController.php'; ?>
 <!-- Dashboard visual de habitaciones pendientes -->
 
 <!-- Indicadores clave para Personal de Limpieza -->
@@ -113,27 +114,10 @@
                         <?php foreach ($asignaciones_activas as $asignacion): ?>
                             <?php
                             $estado = $asignacion['estado'];
-                            $clase_estado = '';
-                            $texto_estado = '';
-                            $icono_estado = '';
-
-                            switch ($estado) {
-                                case 'pendiente':
-                                    $clase_estado = 'bg-warning';
-                                    $texto_estado = 'Pendiente';
-                                    $icono_estado = 'fa-clock';
-                                    break;
-                                case 'enprogreso':
-                                    $clase_estado = 'bg-info';
-                                    $texto_estado = 'En Progreso';
-                                    $icono_estado = 'fa-sync-alt fa-spin';
-                                    break;
-                                default:
-                                    $clase_estado = 'bg-secondary';
-                                    $texto_estado = 'Desconocido';
-                                    $icono_estado = 'fa-question-circle';
-                                    break;
-                            }
+                            $ui_estado = AsignacionLimpiezaController::estadoAsignacion($estado);
+                            $clase_estado = 'bg-' . $ui_estado['clase'];
+                            $texto_estado = $ui_estado['label'];
+                            $icono_estado = 'fa-' . $ui_estado['icono'];
                             ?>
                             <div class="col-md-3 col-sm-6 mb-4 habitacion-card-pendiente" data-estado="<?= $estado ?>" data-numero="<?= $asignacion['numero_habitacion'] ?>">
                                 <div class="card h-100">
@@ -222,9 +206,10 @@
                         <?php foreach ($todas_completadas as $asignacion): ?>
                             <?php
                             $estado = $asignacion['estado'];
-                            $clase_estado = $estado == 'completada' ? 'bg-success' : 'bg-secondary';
-                            $texto_estado = $estado == 'completada' ? 'Completada' : 'Verificada';
-                            $icono_estado = $estado == 'completada' ? 'fa-check-circle' : 'fa-clipboard-check';
+                            $ui_estado = AsignacionLimpiezaController::estadoAsignacion($estado);
+                            $clase_estado = 'bg-' . $ui_estado['clase'];
+                            $texto_estado = $ui_estado['label'];
+                            $icono_estado = 'fa-' . $ui_estado['icono'];
                             ?>
                             <div class="col-md-3 col-sm-6 mb-4 habitacion-card-completada" data-numero="<?= $asignacion['numero_habitacion'] ?>">
                                 <div class="card h-100">

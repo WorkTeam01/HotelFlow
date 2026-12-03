@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../../controllers/tarifas/TarifaController.php';
 require_once __DIR__ . '/../../services/AuthorizationService.php';
 require_once __DIR__ . '/../layouts/session.php';
+require_once __DIR__ . '/../../services/EstadoActivo.php';
 
 requireLogin();
 
@@ -93,11 +94,8 @@ $tarifas = $controller->index();
                                             <td class="text-right"><?= number_format($tarifa['precio'], 2); ?></td>
                                             <td><?= htmlspecialchars($tarifa['descripcion'] ?? 'N/A'); ?></td>
                                             <td class="text-center">
-                                                <?php if ($estado_actual == 1) : ?>
-                                                    <span class="badge badge-success">Activo</span>
-                                                <?php else : ?>
-                                                    <span class="badge badge-danger">Inactivo</span>
-                                                <?php endif; ?>
+                                                <?php $ui_estado = EstadoActivo::ui($estado_actual); ?>
+                                                <span class="badge <?= $ui_estado['badge'] ?>"><?= $ui_estado['label'] ?></span>
                                             </td>
                                             <td class="text-center">
                                                 <div class="btn-group">

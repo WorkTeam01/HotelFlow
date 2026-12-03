@@ -3,6 +3,7 @@
 require_once __DIR__ . '/../../controllers/pisos/PisoController.php';
 require_once __DIR__ . '/../../services/AuthorizationService.php';
 require_once __DIR__ . '/../layouts/session.php';
+require_once __DIR__ . '/../../services/EstadoActivo.php';
 
 requireLogin();
 
@@ -124,8 +125,9 @@ $conteoHabitacionesPorPiso = $controller->obtenerConteoHabitacionesPorPiso();
                                     $contador = 1;
                                     foreach ($pisos as $piso) :
                                         $estado_actual = $piso['estado'];
-                                        $clase_estado = $estado_actual == 1 ? 'badge-success' : 'badge-danger';
-                                        $texto_estado = $estado_actual == 1 ? 'Activo' : 'Inactivo';
+                                        $ui_estado = EstadoActivo::ui($estado_actual);
+                                        $clase_estado = $ui_estado['badge'];
+                                        $texto_estado = $ui_estado['label'];
 
                                         // Contar habitaciones para este piso
                                         $num_habitaciones = $conteoHabitacionesPorPiso[$piso['idpiso']] ?? 0;

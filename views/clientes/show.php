@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../../controllers/personas/PersonaController.php';
 require_once __DIR__ . '/../../services/AuthorizationService.php';
 require_once __DIR__ . '/../layouts/session.php';
+require_once __DIR__ . '/../../services/EstadoActivo.php';
 
 requireLogin();
 $idusuario = $_SESSION['usuario_id'];
@@ -98,11 +99,8 @@ include_once '../layouts/header.php';
                             <li class="list-group-item">
                                 <b><i class="fas fa-toggle-on mr-1"></i> Estado</b>
                                 <span class="float-right">
-                                    <?php if ($persona['estado'] == 1): ?>
-                                        <span class="badge badge-success">Activo</span>
-                                    <?php else: ?>
-                                        <span class="badge badge-danger">Inactivo</span>
-                                    <?php endif; ?>
+                                    <?php $ui_estado = EstadoActivo::ui($persona['estado']); ?>
+<span class="badge <?= $ui_estado['badge'] ?>"><?= $ui_estado['label'] ?></span>
                                 </span>
                             </li>
                         </ul>
@@ -287,11 +285,8 @@ include_once '../layouts/header.php';
                                     <div class="info-box-content">
                                         <span class="info-box-text text-muted">Estado</span>
                                         <span class="info-box-number">
-                                            <?php if ($persona['estado'] == 1): ?>
-                                                <span class="badge badge-success">Activo</span>
-                                            <?php else: ?>
-                                                <span class="badge badge-danger">Inactivo</span>
-                                            <?php endif; ?>
+                                            <?php $ui_estado = EstadoActivo::ui($persona['estado']); ?>
+<span class="badge <?= $ui_estado['badge'] ?>"><?= $ui_estado['label'] ?></span>
                                         </span>
                                     </div>
                                 </div>

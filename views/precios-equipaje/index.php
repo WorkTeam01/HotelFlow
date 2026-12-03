@@ -3,6 +3,7 @@
 require_once __DIR__ . '/../../controllers/precios-equipaje/PrecioEquipajeController.php';
 require_once __DIR__ . '/../../services/AuthorizationService.php';
 require_once __DIR__ . '/../layouts/session.php';
+require_once __DIR__ . '/../../services/EstadoActivo.php';
 
 requireLogin();
 $idusuario = $_SESSION['usuario_id'];
@@ -115,8 +116,9 @@ $estadisticas = $controller->getEstadisticas();
                                     $contador = 1;
                                     foreach ($precios as $precio) :
                                         $estado_actual = $precio['estado'];
-                                        $clase_estado = $estado_actual == 1 ? 'badge-success' : 'badge-danger';
-                                        $texto_estado = $estado_actual == 1 ? 'Activo' : 'Inactivo';
+                                        $ui_estado = EstadoActivo::ui($estado_actual);
+                                        $clase_estado = $ui_estado['badge'];
+                                        $texto_estado = $ui_estado['label'];
                                     ?>
                                         <tr>
                                             <td class="text-center"><?= $contador++; ?></td>

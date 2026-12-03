@@ -1,3 +1,8 @@
+<?php
+require_once __DIR__ . '/../../controllers/habitaciones/HabitacionController.php';
+require_once __DIR__ . '/../../controllers/banos/BanoController.php';
+require_once __DIR__ . '/../../controllers/limpieza/AsignacionLimpiezaController.php';
+?>
 <!-- Indicadores clave para Recepcionista -->
 <div class="row">
     <div class="col-lg-3 col-md-6 col-12">
@@ -89,39 +94,11 @@
                     else:
                         foreach ($stats['banos']['lista_disponibles'] as $bano):
                             // Determinar clase y texto según el estado
-                            $estado = isset($bano['estado']) ? $bano['estado'] : 'disponible';
-                            $clase_estado = '';
-                            $texto_estado = '';
-                            $icono_estado = '';
-
-                            switch ($estado) {
-                                case 'disponible':
-                                    $clase_estado = 'bg-success';
-                                    $texto_estado = 'Disponible';
-                                    $icono_estado = 'fa-check-circle';
-                                    break;
-                                case 'ocupada':
-                                    $clase_estado = 'bg-danger';
-                                    $texto_estado = 'Ocupado';
-                                    $icono_estado = 'fa-user';
-                                    break;
-                                case 'limpieza':
-                                    $clase_estado = 'bg-warning';
-                                    $texto_estado = 'Limpieza';
-                                    $icono_estado = 'fa-broom';
-                                    break;
-                                case 'mantenimiento':
-                                case 'fuera_servicio':
-                                    $clase_estado = 'bg-secondary';
-                                    $texto_estado = 'Mantenimiento';
-                                    $icono_estado = 'fa-tools';
-                                    break;
-                                default:
-                                    $clase_estado = 'bg-secondary';
-                                    $texto_estado = 'Desconocido';
-                                    $icono_estado = 'fa-question-circle';
-                                    break;
-                            }
+                            $estado = $bano['estado'] ?? 'disponible';
+                            $ui_estado = BanoController::estadoBano($estado);
+                            $clase_estado = 'bg-' . $ui_estado['clase'];
+                            $texto_estado = $ui_estado['label'];
+                            $icono_estado = 'fa-' . $ui_estado['icono'];
                         ?>
                             <div class="col-lg-6 col-md-12 mb-3 bano-item" data-estado="<?= $estado ?>" data-numero="<?= $bano['numero'] ?>">
                                 <div class="card h-100">
@@ -200,31 +177,9 @@
                                 $asignaciones_mostrar = array_slice($stats['asignaciones']['todas'], 0, 5);
                                 foreach ($asignaciones_mostrar as $asignacion):
                                     $estado = $asignacion['estado'];
-                                    $clase_estado = '';
-                                    $texto_estado = '';
-
-                                    switch ($estado) {
-                                        case 'pendiente':
-                                            $clase_estado = 'badge-warning';
-                                            $texto_estado = 'Pendiente';
-                                            break;
-                                        case 'enprogreso':
-                                            $clase_estado = 'badge-primary';
-                                            $texto_estado = 'En Progreso';
-                                            break;
-                                        case 'completada':
-                                            $clase_estado = 'badge-success';
-                                            $texto_estado = 'Completada';
-                                            break;
-                                        case 'verificada':
-                                            $clase_estado = 'badge-secondary';
-                                            $texto_estado = 'Verificada';
-                                            break;
-                                        default:
-                                            $clase_estado = 'badge-secondary';
-                                            $texto_estado = 'Desconocido';
-                                            break;
-                                    }
+                                    $ui_estado = AsignacionLimpiezaController::estadoAsignacion($estado);
+                                    $clase_estado = $ui_estado['badge'];
+                                    $texto_estado = $ui_estado['label'];
                                 ?>
                                     <tr>
                                         <td>
@@ -317,37 +272,10 @@
                     <?php else: ?>
                         <?php foreach ($stats['habitaciones'] as $habitacion):
                             $estado = $habitacion['estado'];
-                            $clase_estado = '';
-                            $texto_estado = '';
-                            $icono_estado = '';
-
-                            switch ($estado) {
-                                case 'disponible':
-                                    $clase_estado = 'bg-success';
-                                    $texto_estado = 'Disponible';
-                                    $icono_estado = 'fa-check-circle';
-                                    break;
-                                case 'ocupada':
-                                    $clase_estado = 'bg-danger';
-                                    $texto_estado = 'Ocupada';
-                                    $icono_estado = 'fa-user';
-                                    break;
-                                case 'limpieza':
-                                    $clase_estado = 'bg-warning';
-                                    $texto_estado = 'Limpieza';
-                                    $icono_estado = 'fa-broom';
-                                    break;
-                                case 'mantenimiento':
-                                    $clase_estado = 'bg-secondary';
-                                    $texto_estado = 'Mantenimiento';
-                                    $icono_estado = 'fa-tools';
-                                    break;
-                                default:
-                                    $clase_estado = 'bg-secondary';
-                                    $texto_estado = 'Desconocido';
-                                    $icono_estado = 'fa-question-circle';
-                                    break;
-                            }
+                            $ui_estado = HabitacionController::estadoHabitacion($estado);
+                            $clase_estado = 'bg-' . $ui_estado['clase'];
+                            $texto_estado = $ui_estado['label'];
+                            $icono_estado = 'fa-' . $ui_estado['icono'];
                         ?>
                             <div class="col-md-3 col-sm-6 mb-4 habitacion-item" data-estado="<?= $estado ?>" data-numero="<?= $habitacion['numero'] ?>">
                                 <div class="card h-100">

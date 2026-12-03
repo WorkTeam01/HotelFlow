@@ -154,30 +154,9 @@ $estadisticas = $controller->getEstadisticas();
                                     $contador = 1;
                                     foreach ($asignaciones as $asignacion) :
                                         $estado = $asignacion['estado'];
-                                        $clase_estado = '';
-                                        $texto_estado = '';
-
-                                        switch ($estado) {
-                                            case 'pendiente':
-                                                $clase_estado = 'badge-warning';
-                                                $texto_estado = 'Pendiente';
-                                                break;
-                                            case 'enprogreso':
-                                                $clase_estado = 'badge-primary';
-                                                $texto_estado = 'En Progreso';
-                                                break;
-                                            case 'completada':
-                                                $clase_estado = 'badge-success';
-                                                $texto_estado = 'Completada';
-                                                break;
-                                            case 'verificada':
-                                                $clase_estado = 'badge-secondary';
-                                                $texto_estado = 'Verificada';
-                                                break;
-                                            default:
-                                                $clase_estado = 'badge-light';
-                                                $texto_estado = $estado;
-                                        }
+                                        $ui_estado = AsignacionLimpiezaController::estadoAsignacion($estado);
+                                        $clase_estado = $ui_estado['badge'];
+                                        $texto_estado = $ui_estado['label'];
                                     ?>
                                         <tr>
                                             <td class="text-center"><?= $contador++; ?></td>

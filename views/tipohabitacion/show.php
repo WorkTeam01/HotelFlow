@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../../controllers/tipohabitaciones/TipoHabitacionController.php';
 require_once __DIR__ . '/../../services/AuthorizationService.php';
 require_once __DIR__ . '/../layouts/session.php';
+require_once __DIR__ . '/../../services/EstadoActivo.php';
 
 requireLogin();
 
@@ -87,11 +88,8 @@ include_once '../layouts/header.php';
                             <li class="list-group-item">
                                 <b><i class="fas fa-toggle-on mr-1"></i> Estado</b>
                                 <span class="float-right">
-                                    <?php if ($tipoHabitacion['estado'] == 1): ?>
-                                        <span class="badge badge-info">Activo</span>
-                                    <?php else: ?>
-                                        <span class="badge badge-danger">Inactivo</span>
-                                    <?php endif; ?>
+                                    <?php $ui_estado = EstadoActivo::ui($tipoHabitacion['estado']); ?>
+<span class="badge <?= $ui_estado['badge'] ?>"><?= $ui_estado['label'] ?></span>
                                 </span>
                             </li>
                             <li class="list-group-item">

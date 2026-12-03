@@ -27,6 +27,34 @@ class BanoController
     }
 
     /**
+     * Presentación única del estado de un baño (columna `bano.estado`): etiqueta, color, badge e icono.
+     * La ocupación en curso no es un estado del baño: la deriva el módulo de servicios.
+     *
+     * @param string $estado disponible | mantenimiento | fuera_servicio
+     * @return array{label:string,clase:string,badge:string,icono:string,orden:int}
+     */
+    public static function estadoBano(string $estado): array
+    {
+        switch ($estado) {
+            case 'disponible':
+                $ui = ['label' => 'Disponible', 'clase' => 'success', 'icono' => 'check-circle', 'orden' => 1];
+                break;
+            case 'mantenimiento':
+                $ui = ['label' => 'Mantenimiento', 'clase' => 'warning', 'icono' => 'tools', 'orden' => 2];
+                break;
+            case 'fuera_servicio':
+                $ui = ['label' => 'Fuera de servicio', 'clase' => 'danger', 'icono' => 'ban', 'orden' => 3];
+                break;
+            default:
+                $ui = ['label' => ucfirst(str_replace('_', ' ', $estado)), 'clase' => 'secondary', 'icono' => 'question-circle', 'orden' => 99];
+                break;
+        }
+
+        $ui['badge'] = 'badge-' . $ui['clase'];
+        return $ui;
+    }
+
+    /**
      * Muestra la lista de baños
      */
     public function index()

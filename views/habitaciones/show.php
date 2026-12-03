@@ -1,6 +1,7 @@
 <?php
 // Verificar permisos antes de incluir el encabezado
 require_once __DIR__ . '/../../controllers/habitaciones/HabitacionController.php';
+require_once __DIR__ . '/../../controllers/limpieza/AsignacionLimpiezaController.php';
 require_once __DIR__ . '/../../services/AuthorizationService.php';
 require_once __DIR__ . '/../layouts/session.php';
 
@@ -242,7 +243,7 @@ $transiciones = array_values(array_filter(
                                             </thead>
                                             <tbody>
                                                 <?php foreach ($historial_limpieza as $limpieza): ?>
-                                                    <?php $limpieza_ui = HabitacionController::badgeEstadoLimpieza($limpieza['estado']); ?>
+                                                    <?php $limpieza_ui = AsignacionLimpiezaController::estadoAsignacion($limpieza['estado']); ?>
                                                     <tr>
                                                         <td><?= date('d/m/Y', strtotime($limpieza['fecha'])); ?></td>
                                                         <td><?= date('H:i', strtotime($limpieza['hora'])); ?></td>

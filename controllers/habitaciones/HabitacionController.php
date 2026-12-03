@@ -316,27 +316,6 @@ class HabitacionController
     }
 
     /**
-     * Badge y etiqueta para un estado del historial de limpieza de la habitación.
-     *
-     * @return array{badge:string,label:string}
-     */
-    public static function badgeEstadoLimpieza(string $estado): array
-    {
-        switch ($estado) {
-            case 'pendiente':
-                return ['badge' => 'badge-warning', 'label' => 'Pendiente'];
-            case 'enprogreso':
-                return ['badge' => 'badge-info', 'label' => 'En progreso'];
-            case 'completada':
-                return ['badge' => 'badge-success', 'label' => 'Completada'];
-            case 'verificada':
-                return ['badge' => 'badge-secondary', 'label' => 'Verificada'];
-            default:
-                return ['badge' => 'badge-light', 'label' => ucfirst($estado)];
-        }
-    }
-
-    /**
      * Muestra los detalles de una habitación
      *
      * @param int $id ID de la habitación
