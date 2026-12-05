@@ -200,6 +200,20 @@ class Venta
 
             $idVenta = $this->conexion->lastInsertId();
 
+            // Los productos se prebloquean por id ascendente antes de procesar las líneas:
+            // es el mismo orden canónico de adquisición que usa Compra al reponer o recibir
+            // mercadería, para que dos operaciones concurrentes sobre los mismos productos
+            // no se deadlockeen por tomarlos en el orden del carrito. El prebloqueo solo
+            // toma el lock; el stock se sigue leyendo y validando línea a línea abajo.
+            $idsProductos = array_map('intval', array_unique(array_column($datos['detalles'], 'idproducto')));
+            sort($idsProductos, SORT_NUMERIC);
+
+            $stmtLockProducto = $this->conexion->prepare("SELECT idproducto FROM productos WHERE idproducto = :id FOR UPDATE");
+            foreach ($idsProductos as $idProducto) {
+                $stmtLockProducto->bindValue(':id', $idProducto, PDO::PARAM_INT);
+                $stmtLockProducto->execute();
+            }
+
             // Insertar los detalles de la venta
             $totalCalculado = 0;
             foreach ($datos['detalles'] as $detalle) {
@@ -384,8 +398,16 @@ class Venta
             // Obtener los detalles de la venta
             $venta = $this->getById($id);
 
+            // Reponer el stock en orden ascendente de producto: mismo orden canónico de
+            // adquisición de locks que crear() y que Compra, para no deadlockear con una
+            // venta o compra concurrente sobre los mismos productos
+            $detalles = $venta['detalles'];
+            usort($detalles, function ($a, $b) {
+                return (int) $a['idproducto'] <=> (int) $b['idproducto'];
+            });
+
             // Revertir el stock de cada producto
-            foreach ($venta['detalles'] as $detalle) {
+            foreach ($detalles as $detalle) {
                 $this->actualizarStockProducto($detalle['idproducto'], $detalle['cantidad']);
             }
 
