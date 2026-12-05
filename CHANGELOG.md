@@ -5,6 +5,28 @@ Todos los cambios notables de este proyecto se documentan en este archivo.
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/),
 y este proyecto usa [Versionado Semántico](https://semver.org/lang/es/) (sin prefijo `v`, ej. `1.0.0`).
 
+## [1.9.2] - 2026-12-05
+
+Corrección de bloqueos concurrentes en ventas y unificación de la presentación de estado de usuarios.
+
+### Added
+
+- Test estático `GuardasModuloTest.php`, integrado en `php tests/run.php`, para verificar que cada endpoint tenga autenticación y guarda de módulo, salvo excepciones explícitas.
+
+### Changed
+
+- Las vistas de usuarios usan `EstadoActivo::ui()` para etiquetas y badges; el estado inactivo se presenta en gris también en la línea de tiempo. La descripción de cada cargo se centraliza en `UsuarioController::descripcionCargo()`.
+
+### Fixed
+
+- `Venta::crear()` bloquea los productos únicos por `idproducto` ascendente antes de procesar el carrito y conserva el orden original de sus líneas. `Venta::anular()` repone stock en el mismo orden canónico para evitar deadlocks con ventas y compras concurrentes.
+- Se amplían las pruebas de ventas para cubrir carritos en orden inverso, productos repetidos y rollback ante líneas inválidas o sin stock.
+
+### Docs
+
+- Se documentan el orden canónico de bloqueos, la presentación del estado de usuarios y la verificación estática de guardas de endpoints.
+- README y `.env.example` quedan sincronizados con la versión `1.9.2`.
+
 ## [1.9.1] - 2026-12-03
 
 Tests de los módulos con dinero y bloqueos, y un único vocabulario de estado en limpieza, baños y catálogos.
@@ -854,6 +876,8 @@ Primera versión pública de HotelFlow.
 - Verificado que no existan credenciales, datos personales ni información de negocio real en el código versionado.
 - `.env` excluido de control de versiones; `.env.example` documentado con valores de ejemplo.
 
+[1.9.2]: https://github.com/WorkTeam01/HotelFlow/compare/1.9.1...1.9.2
+[1.9.1]: https://github.com/WorkTeam01/HotelFlow/compare/1.9.0...1.9.1
 [1.9.0]: https://github.com/WorkTeam01/HotelFlow/compare/1.8.3...1.9.0
 [1.8.3]: https://github.com/WorkTeam01/HotelFlow/compare/1.8.2...1.8.3
 [1.8.2]: https://github.com/WorkTeam01/HotelFlow/compare/1.8.1...1.8.2
