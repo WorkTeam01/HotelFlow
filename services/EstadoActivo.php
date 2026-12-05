@@ -1,9 +1,8 @@
 <?php
 
 /**
- * Presentación única del estado activo/inactivo de los catálogos (clientes, tarifas, tipos de
- * habitación, categorías, pisos, precios de equipaje). Mismo patrón que `estadoProducto()`:
- * ninguna vista vuelve a escribir un ternario ni un `badge-*` para este estado.
+ * Presentación única del estado activo/inactivo de catálogos y usuarios. Mismo patrón que
+ * `estadoProducto()`: ninguna vista vuelve a definir su etiqueta o badge.
  */
 class EstadoActivo
 {

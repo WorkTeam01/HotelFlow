@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../../controllers/usuarios/UsuarioController.php';
 require_once __DIR__ . '/../../services/AuthorizationService.php';
 require_once __DIR__ . '/../layouts/session.php';
+require_once __DIR__ . '/../../services/EstadoActivo.php';
 
 requireLogin();
 
@@ -83,8 +84,9 @@ $usuarios = $controller->index();
                                     $contador = 1;
                                     foreach ($usuarios as $usuario) :
                                         $estado_actual = $usuario['estado'];
-                                        $clase_boton_estado = $estado_actual == 1 ? 'btn-danger' : 'btn-success';
-                                        $icono_boton_estado = $estado_actual == 1 ? 'fa-user-slash' : 'fa-user-check';
+                                        $ui_estado = EstadoActivo::ui($estado_actual);
+                                        $clase_boton_estado = $ui_estado['activo'] ? 'btn-danger' : 'btn-success';
+                                        $icono_boton_estado = $ui_estado['activo'] ? 'fa-user-slash' : 'fa-user-check';
                                     ?>
                                         <tr>
                                             <td class="text-center"><?= $contador++; ?></td>
@@ -101,11 +103,7 @@ $usuarios = $controller->index();
                                             </td>
                                             <td><?= (!empty($usuario['cargo'])) ? htmlspecialchars($usuario['cargo']) : 'N/A'; ?></td>
                                             <td class="text-center">
-                                                <?php if ($estado_actual == 1) : ?>
-                                                    <span class="badge badge-success">Activo</span>
-                                                <?php else : ?>
-                                                    <span class="badge badge-danger">Inactivo</span>
-                                                <?php endif; ?>
+                                                <span class="badge <?= $ui_estado['badge']; ?>"><?= $ui_estado['label']; ?></span>
                                             </td>
                                             <td class="text-center">
                                                 <div class="btn-group">
@@ -119,7 +117,7 @@ $usuarios = $controller->index();
                                                         data-id="<?= $usuario['idusuario']; ?>"
                                                         data-estado="<?= $estado_actual; ?>"
                                                         data-nombre="<?= htmlspecialchars($usuario['nombre']); ?>"
-                                                        aria-label="<?= $estado_actual == 1 ? 'Desactivar usuario' : 'Activar usuario'; ?>">
+                                                        aria-label="<?= $ui_estado['activo'] ? 'Desactivar usuario' : 'Activar usuario'; ?>">
                                                         <i class="fas <?= $icono_boton_estado; ?>" aria-hidden="true"></i>
                                                     </button>
                                                 </div>

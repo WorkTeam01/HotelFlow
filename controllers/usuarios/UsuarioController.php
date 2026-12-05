@@ -104,8 +104,10 @@ class UsuarioController
         }
 
         if ($actorEsAdmin) {
-            if ($objetivo && (int)$objetivo['idusuario'] === $idSesion
-                && ($datos['cargo'] !== $objetivo['cargo'] || (int)$datos['estado'] !== (int)$objetivo['estado'])) {
+            if (
+                $objetivo && (int)$objetivo['idusuario'] === $idSesion
+                && ($datos['cargo'] !== $objetivo['cargo'] || (int)$datos['estado'] !== (int)$objetivo['estado'])
+            ) {
                 return 'No puede cambiar su propio cargo ni su estado.';
             }
             return null;
@@ -361,6 +363,26 @@ class UsuarioController
             return ['success' => true, 'message' => "Usuario $accion correctamente", 'icon' => 'success', 'nuevo_estado' => $nuevo_estado];
         } else {
             return ['success' => false, 'message' => 'Error al cambiar el estado del usuario: ' . $this->modelo->getLastError(), 'icon' => 'error'];
+        }
+    }
+
+    /**
+     * Descripción del cargo para las pantallas de usuario.
+     *
+     * @param string $cargo Cargo asignado
+     * @return string Descripción visible del cargo
+     */
+    public static function descripcionCargo(string $cargo): string
+    {
+        switch ($cargo) {
+            case 'Administrador':
+                return 'Usuario con permisos completos para administrar el sistema.';
+            case 'Recepcionista':
+                return 'Usuario con permisos para gestionar reservas y clientes.';
+            case 'Limpieza':
+                return 'Usuario con permisos para ver y actualizar estado de habitaciones.';
+            default:
+                return 'Usuario con permisos personalizados.';
         }
     }
 

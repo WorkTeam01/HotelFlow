@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../../controllers/usuarios/UsuarioController.php';
 require_once __DIR__ . '/../../services/AuthorizationService.php';
 require_once __DIR__ . '/../layouts/session.php';
+require_once __DIR__ . '/../../services/EstadoActivo.php';
 
 requireLogin();
 
@@ -38,6 +39,7 @@ if (!$usuario) {
 }
 
 // Incluir el encabezado
+$ui_estado = EstadoActivo::ui($usuario['estado']);
 $module_styles = ['usuarios/usuarios'];
 $module_scripts = ['usuarios/show-usuario'];
 $skip_datatables = true; // Esta vista no usa tabla; evita cargar DataTables/pdfmake/vfs_fonts (~2.8MB)
@@ -85,9 +87,9 @@ include_once '../layouts/header.php';
                                         alt="Foto de perfil por defecto">
                                 <?php endif; ?>
 
-                                <span id="avatarEstadoBadge" class="badge <?= $usuario['estado'] == 1 ? 'badge-success' : 'badge-danger'; ?>"
+                                <span id="avatarEstadoBadge" class="badge <?= $ui_estado['badge']; ?>"
                                     style="position: absolute; top: -4px; right: -4px;">
-                                    <i class="fas <?= $usuario['estado'] == 1 ? 'fa-check' : 'fa-times'; ?>" aria-hidden="true"></i>
+                                    <i class="fas <?= $ui_estado['activo'] ? 'fa-check' : 'fa-times'; ?>" aria-hidden="true"></i>
                                 </span>
                             </div>
                         </div>
@@ -313,13 +315,13 @@ include_once '../layouts/header.php';
 
                                     <!-- Estado del Usuario -->
                                     <div>
-                                        <i id="timelineEstadoIcono" class="fas <?= $usuario['estado'] == 1 ? 'fa-check-circle bg-success' : 'fa-times-circle bg-danger'; ?>"></i>
+                                        <i id="timelineEstadoIcono" class="fas <?= $ui_estado['activo'] ? 'fa-check-circle bg-success' : 'fa-times-circle bg-secondary'; ?>"></i>
                                         <div class="timeline-item">
                                             <h3 class="timeline-header"><strong>Estado de la Cuenta</strong></h3>
                                             <div class="timeline-body">
                                                 El usuario se encuentra actualmente
-                                                <span id="timelineEstadoBadge" class="badge <?= $usuario['estado'] == 1 ? 'badge-success' : 'badge-danger'; ?>">
-                                                    <?= $usuario['estado'] == 1 ? 'Activo' : 'Inactivo'; ?>
+                                                <span id="timelineEstadoBadge" class="badge <?= $ui_estado['badge']; ?>">
+                                                    <?= $ui_estado['label']; ?>
                                                 </span>
                                             </div>
                                         </div>
@@ -333,24 +335,7 @@ include_once '../layouts/header.php';
                                             <div class="timeline-body">
                                                 <span class="badge badge-info"><?= htmlspecialchars($usuario['cargo']); ?></span>
                                                 <p class="mt-2">
-                                                    <?php
-                                                    // Descripción basada en el cargo
-                                                    $descripcion = '';
-                                                    switch ($usuario['cargo']) {
-                                                        case 'Administrador':
-                                                            $descripcion = 'Usuario con permisos completos para administrar el sistema.';
-                                                            break;
-                                                        case 'Recepcionista':
-                                                            $descripcion = 'Usuario con permisos para gestionar reservas y clientes.';
-                                                            break;
-                                                        case 'Limpieza':
-                                                            $descripcion = 'Usuario con permisos para ver y actualizar estado de habitaciones.';
-                                                            break;
-                                                        default:
-                                                            $descripcion = 'Usuario con permisos personalizados.';
-                                                    }
-                                                    echo $descripcion;
-                                                    ?>
+                                                    <?= htmlspecialchars(UsuarioController::descripcionCargo($usuario['cargo'] ?? '')); ?>
                                                 </p>
                                             </div>
                                         </div>

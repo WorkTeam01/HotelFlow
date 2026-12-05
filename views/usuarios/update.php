@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../../controllers/usuarios/UsuarioController.php';
 require_once __DIR__ . '/../../services/AuthorizationService.php';
 require_once __DIR__ . '/../layouts/session.php';
+require_once __DIR__ . '/../../services/EstadoActivo.php';
 
 requireLogin();
 
@@ -39,6 +40,7 @@ if (!$usuario) {
 }
 
 // Incluir el encabezado
+$ui_estado = EstadoActivo::ui($usuario['estado']);
 $module_styles = ['usuarios/usuarios'];
 $module_scripts = ['usuarios/update-usuario', 'usuarios/permisos'];
 $skip_datatables = true; // Esta vista no usa tabla; evita cargar DataTables/pdfmake/vfs_fonts (~2.8MB)
@@ -561,8 +563,8 @@ include_once '../layouts/header.php';
                                 </li>
                                 <li class="list-group-item d-flex justify-content-between align-items-center">
                                     <span><i class="fas fa-toggle-on mr-2" aria-hidden="true"></i>Estado Actual</span>
-                                    <span id="resumenEstadoBadge" class="badge <?= $usuario['estado'] == 1 ? 'badge-success' : 'badge-danger'; ?>">
-                                        <?= $usuario['estado'] == 1 ? 'Activo' : 'Inactivo'; ?>
+                                    <span id="resumenEstadoBadge" class="badge <?= $ui_estado['badge']; ?>">
+                                        <?= $ui_estado['label']; ?>
                                     </span>
                                 </li>
                                 <li class="list-group-item d-flex justify-content-between align-items-center">
@@ -593,8 +595,8 @@ include_once '../layouts/header.php';
                                     data-id="<?= $usuario['idusuario']; ?>"
                                     data-estado="<?= $usuario['estado']; ?>"
                                     data-nombre="<?= htmlspecialchars($usuario['nombre'] . ' ' . $usuario['apellidop']); ?>">
-                                    <i class="fas <?= $usuario['estado'] == 1 ? 'fa-user-slash text-danger' : 'fa-user-check text-success'; ?> mr-2" aria-hidden="true" id="cambiarEstadoLinkIcono"></i>
-                                    <span id="cambiarEstadoLinkTexto"><?= $usuario['estado'] == 1 ? 'Desactivar usuario' : 'Activar usuario'; ?></span>
+                                    <i class="fas <?= $ui_estado['activo'] ? 'fa-user-slash text-danger' : 'fa-user-check text-success'; ?> mr-2" aria-hidden="true" id="cambiarEstadoLinkIcono"></i>
+                                    <span id="cambiarEstadoLinkTexto"><?= $ui_estado['activo'] ? 'Desactivar usuario' : 'Activar usuario'; ?></span>
                                 </a>
                                 <a href="<?= $URL; ?>views/usuarios/index.php" class="list-group-item list-group-item-action">
                                     <i class="fas fa-list mr-2 text-primary" aria-hidden="true"></i> Volver a la lista de usuarios

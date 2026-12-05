@@ -69,13 +69,13 @@ $(document).ready(function () {
 
                     // Actualizar indicador sobre el avatar
                     $('#avatarEstadoBadge')
-                        .toggleClass('badge-success', activo).toggleClass('badge-danger', !activo)
+                        .toggleClass('badge-success', activo).toggleClass('badge-secondary', !activo)
                         .find('i').toggleClass('fa-check', activo).toggleClass('fa-times', !activo);
 
                     // Actualizar pestaña "Sistema"
-                    $('#timelineEstadoIcono').toggleClass('fa-check-circle bg-success', activo).toggleClass('fa-times-circle bg-danger', !activo);
+                    $('#timelineEstadoIcono').toggleClass('fa-check-circle bg-success', activo).toggleClass('fa-times-circle bg-secondary', !activo);
                     $('#timelineEstadoBadge')
-                        .toggleClass('badge-success', activo).toggleClass('badge-danger', !activo)
+                        .toggleClass('badge-success', activo).toggleClass('badge-secondary', !activo)
                         .text(activo ? 'Activo' : 'Inactivo');
 
                     Swal.fire({

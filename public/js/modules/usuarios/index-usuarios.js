@@ -62,7 +62,7 @@ $(document).ready(function () {
                     const activo = data.nuevoEstado == 1;
 
                     badgeEstado.text(activo ? 'Activo' : 'Inactivo');
-                    badgeEstado.toggleClass('badge-success', activo).toggleClass('badge-danger', !activo);
+                    badgeEstado.toggleClass('badge-success', activo).toggleClass('badge-secondary', !activo);
 
                     boton.data('estado', data.nuevoEstado);
                     boton.toggleClass('btn-danger', activo).toggleClass('btn-success', !activo);

@@ -173,7 +173,7 @@ $(document).ready(function () {
 
                     // Actualizar badge de la tarjeta de resumen
                     $('#resumenEstadoBadge')
-                        .toggleClass('badge-success', activo).toggleClass('badge-danger', !activo)
+                        .toggleClass('badge-success', activo).toggleClass('badge-secondary', !activo)
                         .text(activo ? 'Activo' : 'Inactivo');
 
                     Swal.fire({
