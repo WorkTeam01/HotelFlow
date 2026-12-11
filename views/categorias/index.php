@@ -12,7 +12,6 @@ $auth = new AuthorizationService();
 requireModuloVista('categorias');
 
 // Incluir el encabezado después de verificar permisos
-$skip_select2 = true;
 $skip_chartjs = true;
 $module_scripts = ['categorias/index-categorias'];
 include_once '../layouts/header.php';
@@ -174,7 +173,7 @@ $estadisticas = $controller->getEstadisticas();
                     </div>
                     <div class="form-group">
                         <label for="estado">Estado <span class="text-danger">*</span></label>
-                        <select class="form-control" id="estado" name="estado" required>
+                        <select class="form-control select2" id="estado" name="estado" required>
                             <option value="1">Activo</option>
                             <option value="0">Inactivo</option>
                         </select>

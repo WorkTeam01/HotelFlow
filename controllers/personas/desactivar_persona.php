@@ -3,45 +3,46 @@ require_once __DIR__ . '/../../views/layouts/session.php';
 require_once __DIR__ . '/PersonaController.php';
 require_once __DIR__ . '/../../services/AuthorizationService.php';
 
-// Verificar si el usuario está autenticado
 requireLogin();
 
-// Verificar permisos
-$idusuario_sesion = $_SESSION['usuario_id'];
-$auth = new AuthorizationService();
+// Contrato dual: JSON si la petición llega por AJAX, redirect con mensaje en sesión si no.
+$esAjax = isset($_SERVER['HTTP_X_REQUESTED_WITH'])
+    && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest';
+$destino = $URL . 'views/clientes/index.php';
 
-requireModuloVista('personas', 'views/clientes/index.php', 'No tiene permisos para realizar esta acción.');
-
-// Instanciar el controlador de Persona
-$controller = new PersonaController();
-
-$id_persona = null;
-
-// Verificar método GET, parámetros y token CSRF
-if ($_SERVER['REQUEST_METHOD'] == 'GET' && isset($_GET['id']) && isset($_GET['csrf_token']) && verifyCSRFToken($_GET['csrf_token'])) {
-    // Validar y filtrar los parámetros
-    $id_persona = filter_var($_GET['id'], FILTER_VALIDATE_INT);
-
-    // Verificar si los datos son válidos
-    if ($id_persona === false) {
-        $_SESSION['mensaje'] = 'Datos inválidos para cambiar el estado de la persona.';
-        $_SESSION['icono'] = 'error';
-        header('Location: ' . $URL . 'views/clientes/index.php');
+$responder = function (bool $exito, string $mensaje) use ($esAjax, $destino): void {
+    if ($esAjax) {
+        header('Content-Type: application/json');
+        echo json_encode(['success' => $exito, 'message' => $mensaje]);
         exit;
     }
 
-    // Cambiar el estado de la persona
-    $resultado = $controller->cambiarEstado($id_persona);
-    
-    // Establecer mensaje de sesión
-    $_SESSION['mensaje'] = $resultado['message'];
-    $_SESSION['icono'] = $resultado['icon'];
-} else {
-    // Acceso no permitido
-    $_SESSION['mensaje'] = 'Acción no permitida.';
-    $_SESSION['icono'] = 'warning';
+    $_SESSION['mensaje'] = $mensaje;
+    $_SESSION['icono'] = $exito ? 'success' : 'error';
+    header('Location: ' . $destino);
+    exit;
+};
+
+$idusuario = $_SESSION['usuario_id'];
+$auth = new AuthorizationService();
+
+if (!$auth->esAdministrador($idusuario) && !$auth->puedeAccederModulo($idusuario, 'personas')) {
+    $responder(false, 'No tiene permisos para realizar esta acción.');
 }
 
-// Redirigir a la lista de personas
-header('Location: ' . $URL . 'views/clientes/index.php');
-exit;
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    $responder(false, 'Método no permitido.');
+}
+
+if (!isset($_POST['csrf_token']) || !verifyCSRFToken($_POST['csrf_token'])) {
+    $responder(false, 'Token de seguridad inválido. Recargue la página e intente nuevamente.');
+}
+
+// El nuevo estado se recalcula en el controlador desde la BD: nunca se acepta del cliente.
+$id = isset($_POST['id']) ? filter_var($_POST['id'], FILTER_VALIDATE_INT) : false;
+if ($id === false || $id <= 0) {
+    $responder(false, 'ID de cliente inválido.');
+}
+
+$resultado = (new PersonaController())->cambiarEstado($id);
+$responder((bool) $resultado['success'], $resultado['message']);

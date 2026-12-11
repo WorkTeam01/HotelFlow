@@ -3,46 +3,46 @@ require_once __DIR__ . '/../../views/layouts/session.php';
 require_once __DIR__ . '/TipoHabitacionController.php';
 require_once __DIR__ . '/../../services/AuthorizationService.php';
 
-// Verificar si el usuario está autenticado
 requireLogin();
 
-// Verificar permisos
-$idusuario_sesion = $_SESSION['usuario_id'];
+// Contrato dual: JSON si la petición llega por AJAX, redirect con mensaje en sesión si no.
+$esAjax = isset($_SERVER['HTTP_X_REQUESTED_WITH'])
+    && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest';
+$destino = $URL . 'views/tipohabitacion/index.php';
+
+$responder = function (bool $exito, string $mensaje) use ($esAjax, $destino): void {
+    if ($esAjax) {
+        header('Content-Type: application/json');
+        echo json_encode(['success' => $exito, 'message' => $mensaje]);
+        exit;
+    }
+
+    $_SESSION['mensaje'] = $mensaje;
+    $_SESSION['icono'] = $exito ? 'success' : 'error';
+    header('Location: ' . $destino);
+    exit;
+};
+
+$idusuario = $_SESSION['usuario_id'];
 $auth = new AuthorizationService();
 
-requireModuloVista('tipohabitaciones', 'views/tipohabitacion/index.php', 'No tiene permisos para realizar esta acción.');
-
-// Instanciar el controlador
-$controller = new TipoHabitacionController();
-
-$id_tipo = null;
-
-if ($_SERVER['REQUEST_METHOD'] != 'GET' || !isset($_GET['id'])) {
-    $_SESSION['mensaje'] = 'Acción no permitida.';
-    $_SESSION['icono'] = 'warning';
-    header('Location: ' . $URL . 'views/tipohabitacion/index.php');
-    exit;
+if (!$auth->esAdministrador($idusuario) && !$auth->puedeAccederModulo($idusuario, 'tipohabitaciones')) {
+    $responder(false, 'No tiene permisos para realizar esta acción.');
 }
 
-if (!isset($_GET['csrf_token']) || !verifyCSRFToken($_GET['csrf_token'])) {
-    $_SESSION['mensaje'] = 'Token de seguridad inválido o expirado.';
-    $_SESSION['icono'] = 'error';
-    header('Location: ' . $URL . 'views/tipohabitacion/index.php');
-    exit;
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    $responder(false, 'Método no permitido.');
 }
 
-$id_tipo = filter_var($_GET['id'], FILTER_VALIDATE_INT);
-
-if ($id_tipo === false) {
-    $_SESSION['mensaje'] = 'Datos inválidos para cambiar el estado del tipo de habitación.';
-    $_SESSION['icono'] = 'error';
-    header('Location: ' . $URL . 'views/tipohabitacion/index.php');
-    exit;
+if (!isset($_POST['csrf_token']) || !verifyCSRFToken($_POST['csrf_token'])) {
+    $responder(false, 'Token de seguridad inválido. Recargue la página e intente nuevamente.');
 }
 
-$resultado = $controller->cambiarEstado($id_tipo);
-$_SESSION['mensaje'] = $resultado['message'];
-$_SESSION['icono'] = $resultado['icon'];
+// El nuevo estado se recalcula en el controlador desde la BD: nunca se acepta del cliente.
+$id = isset($_POST['id']) ? filter_var($_POST['id'], FILTER_VALIDATE_INT) : false;
+if ($id === false || $id <= 0) {
+    $responder(false, 'ID de tipo de habitación inválido.');
+}
 
-header('Location: ' . $URL . 'views/tipohabitacion/index.php');
-exit;
+$resultado = (new TipoHabitacionController())->cambiarEstado($id);
+$responder((bool) $resultado['success'], $resultado['message']);

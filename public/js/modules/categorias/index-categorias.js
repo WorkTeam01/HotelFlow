@@ -9,6 +9,8 @@ $(document).ready(function () {
     // Inicializar tooltips
     $('[data-toggle="tooltip"]').tooltip();
 
+    initializeSelect2();
+
     // Inicializar DataTable
     initDataTable('#tablaCategorias', {
         titulo: 'Categorías',
@@ -30,7 +32,7 @@ $(document).ready(function () {
         $('#idCategoria').val('');
         $('#nombre').val('');
         $('#descripcion').val('');
-        $('#estado').val('1');
+        $('#estado').val('1').trigger('change');
 
         // Cambiar apariencia del modal
         $('#modalCategoriaHeader').removeClass('bg-warning').addClass('bg-primary');
@@ -54,7 +56,7 @@ $(document).ready(function () {
         $('#idCategoria').val(id);
         $('#nombre').val(nombre);
         $('#descripcion').val(descripcion);
-        $('#estado').val(estado);
+        $('#estado').val(estado).trigger('change');
 
         // Cambiar apariencia del modal
         $('#modalCategoriaHeader').removeClass('bg-primary').addClass('bg-warning');

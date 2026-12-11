@@ -101,10 +101,14 @@ $personas = $controller->index();
                                                     <a href="<?= $URL; ?>views/clientes/update.php?id=<?= $persona['idpersona']; ?>" class="btn btn-touch btn-warning btn-sm">
                                                         <i class="fas fa-edit"></i>
                                                     </a>
-                                                    <button type="button" class="btn btn-touch <?= $clase_boton_estado; ?> btn-sm btn-cambiar-estado"
+                                                    <button type="button" class="btn btn-touch <?= $clase_boton_estado; ?> btn-sm cambiar-estado-activo"
                                                         data-id="<?= $persona['idpersona']; ?>"
                                                         data-estado="<?= $estado_actual; ?>"
-                                                        data-nombre="<?= htmlspecialchars($persona['nombre']); ?>">
+                                                        data-nombre="<?= htmlspecialchars($persona['nombre']); ?>"
+                                                        data-endpoint="controllers/personas/desactivar_persona.php"
+                                                        data-entidad="Cliente"
+                                                        data-aviso-desactivar="El cliente no podrá realizar reservas mientras esté desactivado."
+                                                        data-aviso-activar="El cliente podrá realizar reservas nuevamente.">
                                                         <i class="fas <?= $icono_boton_estado; ?>"></i>
                                                     </button>
                                                 </div>

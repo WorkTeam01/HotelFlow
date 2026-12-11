@@ -105,10 +105,14 @@ $tarifas = $controller->index();
                                                     <a href="<?= $URL; ?>views/tarifas/update.php?id=<?= $tarifa['idtarifa']; ?>" class="btn btn-touch btn-warning btn-sm">
                                                         <i class="fas fa-edit"></i>
                                                     </a>
-                                                    <button type="button" class="btn btn-touch <?= $clase_boton_estado; ?> btn-sm btn-cambiar-estado"
+                                                    <button type="button" class="btn btn-touch <?= $clase_boton_estado; ?> btn-sm cambiar-estado-activo"
                                                         data-id="<?= $tarifa['idtarifa']; ?>"
                                                         data-estado="<?= $estado_actual; ?>"
-                                                        data-nombre="<?= htmlspecialchars($tarifa['tipo_habitacion'] . ' (' . $tarifa['duracion'] . ' ' . $tarifa['tipo_estancia'] . ')'); ?>">
+                                                        data-nombre="<?= htmlspecialchars($tarifa['tipo_habitacion'] . ' (' . $tarifa['duracion'] . ' ' . $tarifa['tipo_estancia'] . ')'); ?>"
+                                                        data-endpoint="controllers/tarifas/desactivar_tarifa.php"
+                                                        data-entidad="Tarifa"
+                                                        data-aviso-desactivar="La tarifa no estará disponible para asignación."
+                                                        data-aviso-activar="La tarifa estará disponible para asignación.">
                                                         <i class="fas <?= $icono_boton_estado; ?>"></i>
                                                     </button>
                                                 </div>

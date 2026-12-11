@@ -36,7 +36,6 @@ if (!$tarifa) {
 
 // Definir scripts y estilos específicos para este módulo
 $module_styles = ['tarifas/tarifas-styles'];
-$module_scripts = ['tarifas/show-tarifas'];
 
 $skip_select2 = true;
 $skip_chartjs = true;
@@ -131,7 +130,11 @@ include_once '../layouts/header.php';
                     <div class="card-body p-0">
                         <ul class="nav nav-pills flex-column">
                             <li class="nav-item">
-                                <button onclick="cambiarEstado(<?= $tarifa['idtarifa']; ?>, <?= $tarifa['estado']; ?>)" class="nav-link">
+                                <button type="button" class="nav-link cambiar-estado-activo" data-id="<?= (int) $tarifa['idtarifa']; ?>" data-estado="<?= (int) $tarifa['estado']; ?>"
+                                  data-endpoint="controllers/tarifas/desactivar_tarifa.php"
+                                  data-entidad="Tarifa"
+                                  data-aviso-desactivar="La tarifa no estará disponible para asignación."
+                                  data-aviso-activar="La tarifa estará disponible para asignación.">
                                     <?php if ($tarifa['estado'] == 1): ?>
                                         <i class="fas fa-toggle-off text-danger"></i> Desactivar Tarifa
                                     <?php else: ?>

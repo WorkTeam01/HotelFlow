@@ -3,54 +3,46 @@ require_once __DIR__ . '/../../views/layouts/session.php';
 require_once __DIR__ . '/TarifaController.php';
 require_once __DIR__ . '/../../services/AuthorizationService.php';
 
-// Verificar si el usuario está autenticado
 requireLogin();
 
-// Verificar permisos
-$idusuario_sesion = $_SESSION['usuario_id'];
+// Contrato dual: JSON si la petición llega por AJAX, redirect con mensaje en sesión si no.
+$esAjax = isset($_SERVER['HTTP_X_REQUESTED_WITH'])
+    && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest';
+$destino = $URL . 'views/tarifas/index.php';
+
+$responder = function (bool $exito, string $mensaje) use ($esAjax, $destino): void {
+    if ($esAjax) {
+        header('Content-Type: application/json');
+        echo json_encode(['success' => $exito, 'message' => $mensaje]);
+        exit;
+    }
+
+    $_SESSION['mensaje'] = $mensaje;
+    $_SESSION['icono'] = $exito ? 'success' : 'error';
+    header('Location: ' . $destino);
+    exit;
+};
+
+$idusuario = $_SESSION['usuario_id'];
 $auth = new AuthorizationService();
 
-requireModuloVista('tarifas', 'views/tarifas/index.php', 'No tiene permisos para realizar esta acción.');
-
-// Instanciar el controlador de tarifas
-$controller = new TarifaController();
-
-$id_tarifa = null;
-
-// Validar método GET y parámetros
-if ($_SERVER['REQUEST_METHOD'] != 'GET' || !isset($_GET['id'])) {
-    $_SESSION['mensaje'] = 'Acción no permitida.';
-    $_SESSION['icono'] = 'warning';
-    header('Location: ' . $URL . 'views/tarifas/index.php');
-    exit;
+if (!$auth->esAdministrador($idusuario) && !$auth->puedeAccederModulo($idusuario, 'tarifas')) {
+    $responder(false, 'No tiene permisos para realizar esta acción.');
 }
 
-// Verificar token CSRF (rechazar si falta o es inválido)
-if (!isset($_GET['csrf_token']) || !verifyCSRFToken($_GET['csrf_token'])) {
-    $_SESSION['mensaje'] = 'Token de seguridad inválido o expirado.';
-    $_SESSION['icono'] = 'error';
-    header('Location: ' . $URL . 'views/tarifas/index.php');
-    exit;
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    $responder(false, 'Método no permitido.');
 }
 
-// Filtrar y validar los parámetros
-$id_tarifa = filter_var($_GET['id'], FILTER_VALIDATE_INT);
-
-// Verificar si los parámetros son válidos
-if ($id_tarifa === false) {
-    $_SESSION['mensaje'] = 'Datos inválidos para cambiar el estado de la tarifa.';
-    $_SESSION['icono'] = 'error';
-    header('Location: ' . $URL . 'views/tarifas/index.php');
-    exit;
+if (!isset($_POST['csrf_token']) || !verifyCSRFToken($_POST['csrf_token'])) {
+    $responder(false, 'Token de seguridad inválido. Recargue la página e intente nuevamente.');
 }
 
-// Cambiar el estado de la tarifa
-$resultado = $controller->cambiarEstadoTarifa($id_tarifa);
+// El nuevo estado se recalcula en el controlador desde la BD: nunca se acepta del cliente.
+$id = isset($_POST['id']) ? filter_var($_POST['id'], FILTER_VALIDATE_INT) : false;
+if ($id === false || $id <= 0) {
+    $responder(false, 'ID de tarifa inválido.');
+}
 
-// Guardar mensaje en sesión
-$_SESSION['mensaje'] = $resultado['message'];
-$_SESSION['icono'] = $resultado['icon'];
-
-// Redirigir al listado de tarifas
-header('Location: ' . $URL . 'views/tarifas/index.php');
-exit;
+$resultado = (new TarifaController())->cambiarEstadoTarifa($id);
+$responder((bool) $resultado['success'], $resultado['message']);

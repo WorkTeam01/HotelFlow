@@ -36,7 +36,6 @@ if (!$tipoHabitacion) {
 
 // Definir scripts y estilos específicos para este módulo
 $module_styles = ['tipohabitacion/tipo-habitacion-styles'];
-$module_scripts = ['tipohabitacion/show-tipo-habitacion'];
 
 $skip_select2 = true;
 $skip_chartjs = true;
@@ -130,7 +129,11 @@ include_once '../layouts/header.php';
                     <div class="card-body p-0">
                         <ul class="nav nav-pills flex-column">
                             <li class="nav-item">
-                                <button onclick="cambiarEstado(<?= $tipoHabitacion['id_tipo']; ?>, <?= $tipoHabitacion['estado']; ?>)" class="nav-link">
+                                <button type="button" class="nav-link cambiar-estado-activo" data-id="<?= (int) $tipoHabitacion['id_tipo']; ?>" data-estado="<?= (int) $tipoHabitacion['estado']; ?>"
+                                  data-endpoint="controllers/tipohabitaciones/desactivar_tipo_habitacion.php"
+                                  data-entidad="Tipo de habitación"
+                                  data-aviso-desactivar="Este tipo de habitación no estará disponible para asignación."
+                                  data-aviso-activar="El tipo de habitación estará disponible nuevamente.">
                                     <?php if ($tipoHabitacion['estado'] == 1): ?>
                                         <i class="fas fa-toggle-off text-danger"></i> Desactivar Tipo
                                     <?php else: ?>

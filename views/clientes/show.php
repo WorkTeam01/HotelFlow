@@ -35,7 +35,6 @@ if (!$persona) {
 
 // Definir scripts y estilos específicos para este módulo
 $module_styles = ['clientes/cliente-styles'];
-$module_scripts = ['clientes/show-persona'];
 
 $skip_select2 = true;
 $skip_chartjs = true;
@@ -129,7 +128,11 @@ include_once '../layouts/header.php';
                     <div class="card-body p-0">
                         <ul class="nav nav-pills flex-column">
                             <li class="nav-item">
-                                <button type="button" class="nav-link cambiar-estado-persona" data-id="<?= (int) $persona['idpersona']; ?>" data-estado="<?= (int) $persona['estado']; ?>">
+                                <button type="button" class="nav-link cambiar-estado-activo" data-id="<?= (int) $persona['idpersona']; ?>" data-estado="<?= (int) $persona['estado']; ?>"
+                                  data-endpoint="controllers/personas/desactivar_persona.php"
+                                  data-entidad="Cliente"
+                                  data-aviso-desactivar="El cliente no podrá realizar reservas mientras esté desactivado."
+                                  data-aviso-activar="El cliente podrá realizar reservas nuevamente.">
                                     <?php if ($persona['estado'] == 1): ?>
                                         <i class="fas fa-user-slash text-danger"></i> Desactivar Cliente
                                     <?php else: ?>

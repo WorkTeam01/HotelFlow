@@ -98,10 +98,14 @@ $tiposHabitacion = $controller->index();
                                                     <a href="<?= $URL; ?>views/tipohabitacion/update.php?id=<?= $tipo['id_tipo']; ?>" class="btn btn-touch btn-warning btn-sm">
                                                         <i class="fas fa-edit"></i>
                                                     </a>
-                                                    <button type="button" class="btn btn-touch <?= $clase_boton_estado; ?> btn-sm btn-cambiar-estado"
+                                                    <button type="button" class="btn btn-touch <?= $clase_boton_estado; ?> btn-sm cambiar-estado-activo"
                                                         data-id="<?= $tipo['id_tipo']; ?>"
                                                         data-estado="<?= $estado_actual; ?>"
-                                                        data-nombre="<?= htmlspecialchars($tipo['nombre']); ?>">
+                                                        data-nombre="<?= htmlspecialchars($tipo['nombre']); ?>"
+                                                        data-endpoint="controllers/tipohabitaciones/desactivar_tipo_habitacion.php"
+                                                        data-entidad="Tipo de habitación"
+                                                        data-aviso-desactivar="Este tipo de habitación no estará disponible para asignación."
+                                                        data-aviso-activar="El tipo de habitación estará disponible nuevamente.">
                                                         <i class="fas <?= $icono_boton_estado; ?>"></i>
                                                     </button>
                                                 </div>
