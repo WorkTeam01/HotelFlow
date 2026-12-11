@@ -35,19 +35,19 @@
 .login-box {
     position: relative;
     z-index: 2;
-    max-width: 400px;
+    max-width: 420px;
     width: 100%;
 }
 
 /* Logo y nombre */
 .login-logo {
-    margin-bottom: 1.5rem;
+    margin-bottom: 2rem;
     text-align: center;
 }
 
 .login-logo img {
-    width: 100px;
-    height: 100px;
+    width: 260px;
+    height: auto;
     max-width: 100%;
 }
 
@@ -55,7 +55,15 @@
 .login-card-body {
     border-radius: 0 0 0.25rem 0.25rem;
     box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
-    padding: 25px;
+    padding: 36px 32px 32px;
+}
+
+.login-titulo {
+    color: var(--color-brand-navy);
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin: 0 0 0.35rem;
+    text-align: center;
 }
 
 .card-outline.card-primary {
@@ -63,21 +71,11 @@
     overflow: hidden;
 }
 
-.card-header {
-    background-color: var(--login-color-surface-alt);
-    padding: 15px;
-}
-
-.card-header h1 {
-    margin: 0;
-    font-weight: 600;
-    color: var(--login-color-ink);
-}
-
 .login-box-msg {
     color: var(--login-color-muted);
     font-size: 0.95rem;
-    margin-bottom: 20px;
+    margin-bottom: 28px;
+    text-align: center;
 }
 
 /* Efectos de los campos */
@@ -133,7 +131,7 @@
     background-color: var(--login-color-primary);
     border-color: var(--login-color-primary);
     transition: all 0.3s ease;
-    padding: 10px 20px;
+    padding: 12px 20px;
     font-size: 1rem;
     font-weight: 500;
 }
@@ -152,7 +150,7 @@
 
 /* Footer */
 .login-footer {
-    margin-top: 20px;
+    margin-top: 28px;
     font-size: 0.9rem;
     color: var(--login-color-footer);
 }
@@ -223,12 +221,7 @@
     }
 
     .login-logo img {
-        width: 72px;
-        height: 72px;
-    }
-
-    .card-header h1 {
-        font-size: 1.5rem;
+        width: 200px;
     }
 }
 

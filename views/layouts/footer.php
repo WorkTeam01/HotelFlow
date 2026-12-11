@@ -12,6 +12,7 @@
         </div>
     </div>
     <div class="footer-content">
+        <img src="<?= $URL; ?>public/img/brand/simbolo.svg" alt="" width="14" height="14" class="mr-1" style="vertical-align: -2px;">
         <strong>Copyright &copy; <?= date('Y'); ?>
             <a href="#" class="text-decoration-none"><?= $APP_NAME; ?></a>
         </strong>

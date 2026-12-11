@@ -52,8 +52,8 @@ $sidebarRutaActual = sidebarNormalizarRuta($_SERVER['REQUEST_URI'] ?? '');
 <aside class="main-sidebar sidebar-light-primary elevation-2">
     <!-- Brand Logo -->
     <a href="<?= $URL; ?>" class="brand-link">
-        <img src="<?= $URL; ?>public/img/bunk-bed.png" loading="eager" alt="AdminLTE Logo" class="brand-image img-circle elevation-2" style="opacity: .8">
-        <span class="brand-text font-weight-light"><?= $APP_NAME; ?></span>
+        <img src="<?= $URL; ?>public/img/brand/app-icon.svg" loading="eager" alt="" class="brand-image" width="33" height="33">
+        <span class="brand-text"><?= $APP_NAME; ?></span>
     </a>
 
     <!-- Sidebar -->
@@ -259,7 +259,7 @@ $sidebarRutaActual = sidebarNormalizarRuta($_SERVER['REQUEST_URI'] ?? '');
                                         <p>Historial de ventas</p>
                                     </a>
                                 </li>
-                                <?php endif; ?>
+                            <?php endif; ?>
                             <?php if ($authService->puedeAccederModulo($idusuariosesion, 'clientes')) : ?>
                                 <li class="nav-item">
                                     <a href="<?= $URL; ?>views/clientes" class="nav-link<?= sidebarClaseActiva($URL . 'views/clientes', $sidebarRutaActual); ?>">

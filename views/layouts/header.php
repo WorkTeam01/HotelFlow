@@ -48,7 +48,7 @@ global $URL;
     <link rel="stylesheet" href="<?= $URL; ?>public/css/core/styles.css?v=<?= @filemtime($__styles_core_path) ?: ($APP_VERSION ?? '1'); ?>">
     <!-- Font Awesome Webfonts -->
     <link rel="stylesheet" href="<?= $URL; ?>public/css/core/webfonts.css">
-    <link rel="icon" type="image/svg+xml" href="<?= $URL; ?>public/img/hotel-logo.svg">
+    <?php require __DIR__ . '/favicons.php'; ?>
     <?php
     // $skip_datatables: opt-out para vistas sin tabla (ver mismo condicional en footer.php).
     $cargar_datatables = !(isset($skip_datatables) && $skip_datatables === true);
@@ -98,6 +98,9 @@ global $URL;
             <ul class="navbar-nav">
                 <li class="nav-item">
                     <a class="nav-link" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a>
+                </li>
+                <li class="nav-item d-lg-none">
+                    <a href="<?= $URL; ?>" class="nav-link" aria-label="Inicio"><img src="<?= $URL; ?>public/img/brand/simbolo.svg" alt="" width="24" height="24"></a>
                 </li>
                 <li class="nav-item d-none d-sm-inline-block">
                     <a href="<?= $URL; ?>" class="nav-link">Sistema de Gestión</a>

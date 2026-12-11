@@ -1,0 +1,21 @@
+.error-page-body {
+    align-items: center;
+    background: var(--color-surface-alt, #f4f6f9);
+    display: flex;
+    justify-content: center;
+    min-height: 100vh;
+}
+
+.error-box {
+    max-width: 420px;
+    padding: 2rem 1.5rem;
+    text-align: center;
+}
+
+.error-code {
+    color: var(--color-brand-navy);
+    font-size: 3.5rem;
+    font-weight: 700;
+    line-height: 1;
+    margin: 1rem 0 0.5rem;
+}

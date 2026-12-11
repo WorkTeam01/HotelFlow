@@ -11,6 +11,15 @@ RedirectMatch 404 /\.(git|github|env|claude)
 # Capas internas que nunca se acceden directamente por navegador
 RedirectMatch 404 ^(/[^/]+)?/(config|models|services|database|vendor|tests|libs)(/|$)
 
+# Rutas inexistentes: página de error con la marca (con el 404 real, sin tocar recursos estáticos)
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_URI} !\.(css|js|map|png|jpe?g|gif|svg|ico|webp|woff2?|ttf|webmanifest)$ [NC]
+    RewriteRule ^ views/errors/error.php [L]
+</IfModule>
+
 # Sin iframes en la app: se impide que otro sitio la incruste (clickjacking).
 <IfModule mod_headers.c>
     Header always set X-Frame-Options "DENY"

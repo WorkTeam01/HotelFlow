@@ -30,7 +30,7 @@ require_once __DIR__ . '/../../config/config.php';
     <link rel="stylesheet" href="<?= $URL; ?>public/css/lib/adminlte/adminlte.min.css">
     <!-- Font Awesome Webfonts -->
     <link rel="stylesheet" href="<?= $URL; ?>public/css/core/webfonts.css">
-    <link rel="icon" type="image/svg+xml" href="<?= $URL; ?>public/img/hotel-logo.svg">
+    <?php require __DIR__ . '/../layouts/favicons.php'; ?>
     <!-- iCheck -->
     <link rel="stylesheet" href="<?= $URL; ?>public/css/plugins/icheck-bootstrap/icheck-bootstrap.min.css">
     <!-- Tokens de color (login no usa header.php, pero login.css depende de ellos) -->
@@ -45,13 +45,12 @@ require_once __DIR__ . '/../../config/config.php';
 <body class="hold-transition login-page">
     <div class="login-box">
         <div class="login-logo">
-            <img src="<?= $URL; ?>public/img/hotel-logo.svg" alt="Logo" class="img-circle" width="100" height="100">
+            <h1 class="sr-only"><?= $APP_NAME; ?></h1>
+            <img src="<?= $URL; ?>public/img/brand/logo-apilado.svg" alt="" width="260" height="156">
         </div>
         <div class="card card-outline card-primary">
-            <div class="card-header text-center">
-                <h1 class="h3"><?= $APP_NAME; ?></h1>
-            </div>
             <div class="card-body login-card-body">
+                <h2 class="login-titulo">Bienvenido</h2>
                 <p class="login-box-msg">Ingrese sus credenciales para acceder</p>
 
                 <form action="<?= $URL; ?>controllers/auth/login.php" method="post" id="login-form" novalidate>

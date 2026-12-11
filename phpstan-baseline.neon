@@ -57,7 +57,7 @@ parameters:
 		-
 			message: '#^Variable \$URL might not be defined\.$#'
 			identifier: variable.undefined
-			count: 2
+			count: 1
 			path: controllers/personas/desactivar_persona.php
 
 		-
@@ -111,7 +111,7 @@ parameters:
 		-
 			message: '#^Variable \$URL might not be defined\.$#'
 			identifier: variable.undefined
-			count: 4
+			count: 1
 			path: controllers/tarifas/desactivar_tarifa.php
 
 		-
@@ -129,7 +129,7 @@ parameters:
 		-
 			message: '#^Variable \$URL might not be defined\.$#'
 			identifier: variable.undefined
-			count: 4
+			count: 1
 			path: controllers/tipohabitaciones/desactivar_tipo_habitacion.php
 
 		-
@@ -435,6 +435,12 @@ parameters:
 		-
 			message: '#^Variable \$URL might not be defined\.$#'
 			identifier: variable.undefined
+			count: 5
+			path: views/errors/error.php
+
+		-
+			message: '#^Variable \$URL might not be defined\.$#'
+			identifier: variable.undefined
 			count: 4
 			path: views/habitaciones/create.php
 
@@ -469,6 +475,12 @@ parameters:
 			path: views/habitaciones/update.php
 
 		-
+			message: '#^Variable \$URL might not be defined\.$#'
+			identifier: variable.undefined
+			count: 4
+			path: views/layouts/favicons.php
+
+		-
 			message: '#^Variable \$APP_NAME might not be defined\.$#'
 			identifier: variable.undefined
 			count: 1
@@ -483,7 +495,7 @@ parameters:
 		-
 			message: '#^Variable \$URL might not be defined\.$#'
 			identifier: variable.undefined
-			count: 18
+			count: 20
 			path: views/layouts/footer.php
 
 		-
@@ -531,7 +543,7 @@ parameters:
 		-
 			message: '#^Variable \$URL might not be defined\.$#'
 			identifier: variable.undefined
-			count: 16
+			count: 15
 			path: views/login/login.php
 
 		-
@@ -779,6 +791,12 @@ parameters:
 			identifier: variable.undefined
 			count: 12
 			path: views/recepcion/show.php
+
+		-
+			message: '#^Variable \$URL might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: views/recepcion/tarjeta-registro.php
 
 		-
 			message: '#^Variable \$URL might not be defined\.$#'

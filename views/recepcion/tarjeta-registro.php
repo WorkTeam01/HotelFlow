@@ -73,6 +73,11 @@ $tarifaLabel = RecepcionController::etiquetaTarifa($recepcion);
             margin-bottom: 20px;
         }
 
+        .tarjeta__logo {
+            display: block;
+            margin-bottom: 8px;
+        }
+
         .tarjeta__head h1 {
             font-size: 20px;
         }
@@ -172,6 +177,7 @@ $tarifaLabel = RecepcionController::etiquetaTarifa($recepcion);
     <div class="tarjeta">
         <div class="tarjeta__head">
             <div>
+                <img class="tarjeta__logo" src="<?= $URL; ?>public/img/brand/logo-horizontal.svg" alt="<?= $e($APP_NAME ?? 'HotelFlow'); ?>" height="32">
                 <h1>Tarjeta de registro de huésped</h1>
                 <p><?= $e($APP_NAME ?? 'HotelFlow'); ?> · Emitida el <?= date('d/m/Y H:i'); ?></p>
             </div>

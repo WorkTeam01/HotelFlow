@@ -146,6 +146,9 @@ try {
     $margin = 5;
 
     // Set header content
+    // Logo monocromo: el rollo térmico imprime en blanco y negro
+    $logo_recibo = __DIR__ . '/../../public/img/brand/logo-recibo.png';
+
     $html_cabecera = <<<EOD
 <style>
     * { font-family: Arial, sans-serif; margin: 0; padding: 0; }
@@ -159,6 +162,7 @@ try {
     p { margin: 2px 0; }
     hr { margin: 2px 0; }
 </style>
+<table cellpadding="0" cellspacing="0"><tr><td style="text-align: center;"><img src="{$logo_recibo}" width="150"></td></tr></table>
 <h1 style="font-size: 12pt; text-align: center; font-weight: bold; margin-bottom: 5px;">RECIBO DE VENTA</h1>
 <table>
     <tr><td colspan="2" class="center bold">{$empresa['nombre']}</td></tr>
