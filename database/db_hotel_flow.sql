@@ -56,22 +56,10 @@ CREATE TABLE `asignaciones_limpieza` (
   `fechaactualizacion` datetime DEFAULT NULL ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
---
--- Disparadores `asignaciones_limpieza`
---
-DELIMITER $$
-CREATE TRIGGER `tr_verificar_limpieza_completada` AFTER UPDATE ON `asignaciones_limpieza` FOR EACH ROW BEGIN
-    -- Verificar si el estado cambió a 'completada' o 'verificada'
-    IF (NEW.estado = 'verificada') AND OLD.estado != NEW.estado THEN
-        -- Cambiar el estado de la habitación a 'disponible'
-        UPDATE habitaciones 
-        SET estado = 'disponible', 
-            fechaactualizacion = NOW()
-        WHERE id_habitacion = NEW.idhabitacion;
-    END IF;
-END
-$$
-DELIMITER ;
+-- Nota: no hay trigger sobre `asignaciones_limpieza`. Uno que pasaba la habitación a
+-- 'disponible' al verificar la limpieza liberaba también una habitación ocupada o en
+-- mantenimiento. La liberación la hace AsignacionLimpieza::liberarHabitacionSiLimpia(),
+-- que comprueba que no haya estancia en curso y que la habitación siga 'por limpiar'.
 
 -- --------------------------------------------------------
 
@@ -350,6 +338,7 @@ CREATE TABLE `recepcion` (
   `cambio` decimal(10,2) DEFAULT NULL,
   `estado` enum('reservado','en_curso','finalizado','cancelado') DEFAULT 'reservado',
   `observaciones` text DEFAULT NULL,
+  `habitacion_en_curso` int(11) AS (if(`estado` = 'en_curso',`idhabitacion`,NULL)) PERSISTENT,
   `fechacreacion` datetime DEFAULT current_timestamp(),
   `fechaactualizacion` datetime DEFAULT NULL ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -638,7 +627,8 @@ ALTER TABLE `recepcion`
   ADD KEY `idusuario` (`idusuario`),
   ADD KEY `idtarifa` (`idtarifa`),
   ADD KEY `idx_recepcion_estado_entrada` (`estado`,`fechaentrada`),
-  ADD KEY `idx_recepcion_estado_salida` (`estado`,`fechasalida_prevista`);
+  ADD KEY `idx_recepcion_estado_salida` (`estado`,`fechasalida_prevista`),
+  ADD UNIQUE KEY `uq_recepcion_habitacion_en_curso` (`habitacion_en_curso`);
 
 --
 -- Indices de la tabla `recepcion_movimientos`
