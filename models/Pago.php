@@ -453,12 +453,11 @@ class Pago
      * Recepciones donde el cache de `recepcion` diverge de la suma real del folio.
      * Uso: verificación manual/administrativa, no se llama en el flujo normal.
      *
-     * @return array
+     * @return array|null Divergencias, o null si la consulta falló (no es lo mismo que "ninguna")
      */
     public function verificarConsistencia()
     {
-        try {
-            $query = "SELECT r.idrecepcion, r.montototal AS cache_montototal, r.montopagado AS cache_montopagado,
+        return $this->consultarDivergencias("SELECT r.idrecepcion, r.montototal AS cache_montototal, r.montopagado AS cache_montopagado,
                         COALESCE(SUM(CASE
                             WHEN p.tipo = 'cargo' THEN p.montototal
                             WHEN p.tipo = 'reverso' AND orig.tipo = 'cargo' THEN -p.montototal
@@ -474,14 +473,67 @@ class Pago
                       LEFT JOIN {$this->tabla} orig ON orig.id_pago = p.id_pago_reversado
                       GROUP BY r.idrecepcion, r.montototal, r.montopagado
                       HAVING ABS(r.montototal - real_montototal) > 0.01
-                          OR ABS(r.montopagado - real_montopagado) > 0.01";
+                          OR ABS(r.montopagado - real_montopagado) > 0.01");
+    }
+
+    /**
+     * Equipajes cuyo `monto` no coincide con los cargos vivos de su folio.
+     *
+     * @return array|null Divergencias, o null si la consulta falló
+     */
+    public function verificarConsistenciaEquipaje()
+    {
+        return $this->consultarDivergencias("SELECT a.idalmacen, a.monto AS cache_monto,
+                        COALESCE(SUM(CASE
+                            WHEN p.tipo = 'cargo' THEN p.montototal
+                            WHEN p.tipo = 'reverso' AND orig.tipo = 'cargo' THEN -p.montototal
+                            ELSE 0
+                        END), 0) AS real_monto
+                      FROM almacenamiento_equipaje a
+                      LEFT JOIN {$this->tabla} p ON p.idequipaje = a.idalmacen
+                      LEFT JOIN {$this->tabla} orig ON orig.id_pago = p.id_pago_reversado
+                      GROUP BY a.idalmacen, a.monto
+                      HAVING ABS(a.monto - real_monto) > 0.01");
+    }
+
+    /**
+     * Servicios de baño cuyo `total` no coincide con su folio: los cargos vivos deben
+     * igualar el total (0 si se canceló) y, al contado, los pagos vivos también.
+     *
+     * @return array|null Divergencias, o null si la consulta falló
+     */
+    public function verificarConsistenciaBano()
+    {
+        return $this->consultarDivergencias("SELECT s.idservicio, s.estado, s.modalidad_cobro, s.total AS cache_total,
+                        COALESCE(SUM(CASE
+                            WHEN p.tipo = 'cargo' THEN p.montototal
+                            WHEN p.tipo = 'reverso' AND orig.tipo = 'cargo' THEN -p.montototal
+                            ELSE 0
+                        END), 0) AS real_cargos,
+                        COALESCE(SUM(CASE
+                            WHEN p.tipo = 'pago' THEN p.montototal
+                            WHEN p.tipo = 'reverso' AND orig.tipo = 'pago' THEN -p.montototal
+                            ELSE 0
+                        END), 0) AS real_pagos
+                      FROM servicio_bano s
+                      LEFT JOIN {$this->tabla} p ON p.idservicio_bano = s.idservicio
+                      LEFT JOIN {$this->tabla} orig ON orig.id_pago = p.id_pago_reversado
+                      GROUP BY s.idservicio, s.estado, s.modalidad_cobro, s.total
+                      HAVING ABS(IF(s.estado = 'cancelado', 0, s.total) - real_cargos) > 0.01
+                          OR (s.modalidad_cobro = 'contado' AND ABS(IF(s.estado = 'cancelado', 0, s.total) - real_pagos) > 0.01)");
+    }
+
+    /** @return array|null null si la consulta falló: un fallo no debe leerse como "sin divergencias" */
+    private function consultarDivergencias(string $query)
+    {
+        try {
             $stmt = $this->conexion->prepare($query);
             $stmt->execute();
             return $stmt->fetchAll(PDO::FETCH_ASSOC);
         } catch (PDOException $e) {
             error_log('[' . static::class . '] ' . $e->getMessage());
             $this->lastError = 'Ocurrió un error inesperado. Intente nuevamente.';
-            return [];
+            return null;
         }
     }
 }

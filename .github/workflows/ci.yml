@@ -43,8 +43,12 @@ jobs:
       - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.2'
+          php-version: "8.2"
           coverage: none
       - run: cp .env.example .env
       - run: php tests/preparar-bd.php
       - run: php tests/run.php
+      - name: Datos de demostración coherentes con el libro mayor
+        run: |
+          php tests/preparar-bd.php --seed
+          php tests/verificar-consistencia.php

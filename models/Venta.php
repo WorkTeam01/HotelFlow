@@ -692,4 +692,33 @@ class Venta
             ];
         }
     }
+
+    /**
+     * Ventas cuyo total no coincide con sus líneas, o cuyo cobro no coincide con `pagoventa`:
+     * una venta activa cobra exactamente su total y una anulada no deja pagos vivos.
+     *
+     * @return array|null Divergencias, o null si la consulta falló (no es lo mismo que "ninguna")
+     */
+    public function verificarConsistencia()
+    {
+        try {
+            $stmt = $this->conexion->prepare("SELECT t.* FROM (
+                    SELECT v.idventa, v.estado, v.totalventa AS cache_total,
+                        (SELECT COALESCE(SUM(d.cantidad * d.precioventa - COALESCE(d.descuento, 0)), 0)
+                           FROM detalleventa d WHERE d.idventa = v.idventa) AS real_total,
+                        (SELECT COALESCE(SUM(pv.monto), 0)
+                           FROM {$this->tablaPago} pv WHERE pv.idventa = v.idventa AND pv.estado = 1) AS real_pagado
+                    FROM {$this->tabla} v
+                ) t
+                WHERE ABS(t.cache_total - t.real_total) > 0.01
+                   OR (t.estado = 1 AND ABS(t.real_pagado - t.cache_total) > 0.01)
+                   OR (t.estado = 0 AND t.real_pagado > 0.01)");
+            $stmt->execute();
+            return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        } catch (PDOException $e) {
+            error_log('[' . static::class . '] ' . $e->getMessage());
+            $this->lastError = 'Ocurrió un error inesperado. Intente nuevamente.';
+            return null;
+        }
+    }
 }

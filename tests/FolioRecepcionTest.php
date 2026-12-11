@@ -43,7 +43,7 @@ $revCargo = $pago->registrarLinea($id, 'reverso', 'Anula minibar', 20, 'OTROS', 
 verificar('reverso de cargo baja el total', 150.0, $pago->calcularSaldo($id)['total_cargos']);
 verificar('cache montototal tras reverso de cargo', 150.0, (float) valor('SELECT montototal FROM recepcion WHERE idrecepcion = ?', [$id]));
 
-verificar('verificarConsistencia no reporta divergencias', 0, count($pago->verificarConsistencia()));
+verificar('verificarConsistencia no reporta divergencias', [], $pago->verificarConsistencia());
 
 // Una estancia cerrada solo admite reversos
 $pago->registrarPago($id, 150, 'QR', $e['idusuario']);
