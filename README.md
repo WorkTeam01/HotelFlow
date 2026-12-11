@@ -1,10 +1,12 @@
 <div align="center">
 
+<img src="public/img/brand/logo-readme.svg" alt="HotelFlow" width="360">
+
 # HotelFlow
 
 **Sistema integral para la administración de establecimientos hoteleros**
 
-[![Versión](https://img.shields.io/badge/Versión-1.9.2-blue?style=flat-square)](CHANGELOG.md)
+[![Versión](https://img.shields.io/badge/Versión-1.9.3-blue?style=flat-square)](CHANGELOG.md)
 [![PHP](https://img.shields.io/badge/PHP-8.2+-777BB4?style=flat-square&logo=php&logoColor=white)](https://php.net)
 [![MariaDB](https://img.shields.io/badge/MariaDB-10.4+-003545?style=flat-square&logo=mariadb&logoColor=white)](https://mariadb.org)
 [![Bootstrap](https://img.shields.io/badge/Bootstrap-4-7952B3?style=flat-square&logo=bootstrap&logoColor=white)](https://getbootstrap.com)
@@ -29,7 +31,7 @@ Aplicación web diseñada para la gestión completa de hoteles y establecimiento
 
 ### Login
 
-Acceso al sistema con autenticación de usuario y control de roles.
+Acceso al sistema con autenticación de usuario y control de roles, con la identidad visual de HotelFlow.
 
 ![Login](public/img/screenshots/login.png)
 
@@ -260,10 +262,12 @@ Las contribuciones son bienvenidas. Para colaborar:
 composer install                                 # solo PHPStan
 vendor/bin/phpstan analyse --memory-limit=1G     # nivel 1; el baseline congela los errores existentes
 php tests/preparar-bd.php                        # recrea db_hotel_flow_test desde database/db_hotel_flow.sql
-php tests/run.php                                # tests de caracterización (recepción, compras, baño, ventas, equipaje)
+php tests/run.php                                # tests de caracterización (recepción, compras, baño, ventas, equipaje, limpieza, consistencia)
+php tests/preparar-bd.php --seed                 # lo mismo, cargando además los datos de demostración
+php tests/verificar-consistencia.php             # exige que el seed cuadre con los libros mayores
 ```
 
-Los tests usan las credenciales de `.env` (o `TEST_DB_HOST`, `TEST_DB_USER` y `TEST_DB_PASS`) y solo tocan `db_hotel_flow_test`, nunca la base de datos real. El CI ejecuta ambos pasos en cada push y pull request.
+Los tests usan las credenciales de `.env` (o `TEST_DB_HOST`, `TEST_DB_USER` y `TEST_DB_PASS`) y solo tocan `db_hotel_flow_test`, nunca la base de datos real. El CI ejecuta la suite y la verificación del seed en cada push y pull request.
 
 Antes de reportar un bug o proponer una funcionalidad, revisa los [issues](https://github.com/WorkTeam01/HotelFlow/issues) existentes.
 

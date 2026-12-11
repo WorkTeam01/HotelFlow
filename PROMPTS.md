@@ -71,6 +71,12 @@ _______________
 - Productos: el estado sale de ProductoController::estadoProducto / estadosProducto (y estadoMovimiento / decorarMovimientos, calcularInventario, calcularRentabilidad, umbralesMargen); activar/desactivar es un flujo unico (cambiar-estado-productos.js, .cambiar-estado-producto) por POST + CSRF a desactivar_producto.php, con el estado recalculado desde la BD; la logica de formulario vive en producto-form.js y los umbrales de margen llegan por data-margen-* (PRODUCTOS_MARGEN_*), nunca hardcodeados
 - Areas tactiles >=44px en botones de accion: clase global .btn-touch de public/css/core/styles.css; no crear copias por modulo (.rec-touch/.hab-touch/.prod-touch ya no existen)
 - Loading de acciones CRUD: mostrarCarga(titulo, texto) de common-utils.js antes de disparar la peticion (todo camino de respuesta termina en Swal/showToast); no escribir Swal.showLoading() a mano ni inventar helpers locales
+- Liberar una habitacion al limpiarla solo lo hace AsignacionLimpieza::liberarHabitacionSiLimpia() (bloquea recepcion y luego habitaciones; no toca una ocupada ni una en mantenimiento); no hay trigger sobre asignaciones_limpieza ni logica de negocio en triggers
+- Una habitacion tiene a lo sumo una estancia en curso: lo garantiza recepcion.habitacion_en_curso (columna generada con UNIQUE), nunca incluirla en INSERT/UPDATE; el ALTER para bases desplegadas va en el CHANGELOG
+- Marca: assets en public/img/brand/ (logo-apilado en login, app-icon en sidebar, simbolo en pie y navbar movil, logo-readme en README (fondo blanco propio: legible en temas oscuros) y logo-horizontal en tarjeta de registro, logo-recibo.png monocromo en los 3 recibos TCPDF, favicons via views/layouts/favicons.php, nunca <link rel=icon> suelto); color navy solo por --color-brand-navy; solo se versionan los assets que se usan. Rutas inexistentes: views/errors/error.php por reescritura en .htaccess (404 real, sin guarda de sesion, sin datos)
+- Activar/desactivar clientes, tarifas y tipos de habitacion: flujo unico public/js/core/estado-activo.js (.cambiar-estado-activo con data-id/estado/nombre/endpoint/entidad/aviso-*) por POST + CSRF a desactivar_*.php, con el estado recalculado desde la BD; nada de GET con csrf en la URL ni onclick
+- Consistencia: Pago::verificarConsistencia / verificarConsistenciaEquipaje / verificarConsistenciaBano y Venta::verificarConsistencia devuelven [] si cuadra y null si la consulta fallo (no es "sin divergencias"); tests/verificar-consistencia.php las exige en 0 sobre el seed (php tests/preparar-bd.php --seed) y el CI lo ejecuta
+- Cabeceras de seguridad en .htaccess (X-Frame-Options DENY, nosniff, Referrer-Policy) y libs/ no se sirve por HTTP; en JS todo ${...} que entra con .html()/.append() pasa por escapeHtml()
 - Texto de usuario se guarda crudo (sanitizarDatos solo hace trim) y se escapa al mostrar: htmlspecialchars($v ?? '') en PHP/PDF y escapeHtml() de common-utils.js en JS (title/html de Swal, .html()); toasts con titleText
 - Sesion: solo session.php inicia sesiones; requireLogin() verifica usuario activo; logout y acciones por GET llevan csrf_token. Usuarios: gestion de usuarios solo para el Administrador (vistas y endpoints exigen esAdministrador(), el permiso 'usuarios' no basta); UsuarioController::validarPrivilegios() sigue como defensa (nadie cambia su propio cargo/estado/permisos)
 - Recepcion: transiciones de estado solo via Recepcion::cambiarEstado() y checkout() atomico; existeSolape() en alta y cambio de habitacion; PDO sin emulacion: nunca repetir un parametro nombrado en la misma consulta (HY093)
@@ -294,5 +300,5 @@ Preparar el proyecto para publicacion open source:
 
 ---
 
-_Ultima actualizacion: 2026-11-11_
+_Ultima actualizacion: 2026-12-10_
 _Mantener sincronizado con CLAUDE.md cuando cambie arquitectura o flujo._

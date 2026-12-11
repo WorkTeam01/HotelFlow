@@ -5,6 +5,86 @@ Todos los cambios notables de este proyecto se documentan en este archivo.
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/),
 y este proyecto usa [Versionado Semántico](https://semver.org/lang/es/) (sin prefijo `v`, ej. `1.0.0`).
 
+## [1.9.3] - 2026-12-10
+
+Cierra una ruta de doble venta de habitaciones, endurece los dashboards y la entrega HTTP, hace que la verificación de consistencia falle de verdad unifica el cambio de estado de clientes, tarifas y tipos de habitación, y estrena la identidad visual de HotelFlow.
+
+### Added
+
+- Columna generada `recepcion.habitacion_en_curso` con `UNIQUE uq_recepcion_habitacion_en_curso`: la base de datos rechaza (error 1062) una segunda estancia `en_curso` en la misma habitación, igual que `servicio_bano.bano_en_uso` con los baños. Nunca se incluye en un `INSERT`/`UPDATE`.
+- `Pago::verificarConsistenciaEquipaje()`, `Pago::verificarConsistenciaBano()` y `Venta::verificarConsistencia()`: comprueban `almacenamiento_equipaje.monto`, `servicio_bano.total` (cargos y, al contado, pagos vivos; 0 si se canceló) y que cada venta cobre su total desde `pagoventa`.
+- `tests/LimpiezaTest.php` (liberación de la habitación al completar o verificar una limpieza y unicidad de la estancia en curso) y `tests/ConsistenciaTest.php` (cada libro mayor detecta su divergencia y no reporta lo coherente).
+- `php tests/preparar-bd.php --seed` y `tests/verificar-consistencia.php`: el CI carga `seed.sql` sobre la base de pruebas y exige cero divergencias en los cuatro libros mayores.
+- `public/js/core/estado-activo.js`: flujo único de activación y desactivación (clase `.cambiar-estado-activo` con `data-id`, `data-estado`, `data-nombre`, `data-endpoint`, `data-entidad` y `data-aviso-*`).
+- Página 404 con la marca (`views/errors/error.php`): `.htaccess` reescribe a ella cualquier ruta inexistente que no sea un recurso estático, con el código HTTP 404 real.
+- Identidad visual nueva: logo «H en ola» en `public/img/brand/` (`logo-apilado.svg` en el login, `app-icon.svg` en la barra lateral, `simbolo.svg` en el pie y en la barra superior en móvil, `logo-readme.svg` (el horizontal sobre fondo blanco, legible en temas oscuros) en el README y `logo-horizontal.svg` en la tarjeta de registro, `logo-readme.svg` en el README (fondo blanco propio para temas oscuros), `logo-recibo.png` monocromo en los tres recibos PDF, `favicon.svg`/`.ico`, `apple-touch-icon.png`, `icon-192/512.png`, `maskable-512.png` y `site.webmanifest`). `views/layouts/favicons.php` declara los íconos y lo incluyen `header.php` y `login.php`.
+- Cabeceras `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff` y `Referrer-Policy: same-origin` en `.htaccess`.
+
+### Changed
+
+- Login rediseñado: logo apilado sobre la tarjeta, título «Bienvenido» y más espacio; el nombre de la aplicación queda como `<h1>` solo para lectores de pantalla.
+- La barra lateral muestra `app-icon.svg` sin sombra rectangular (dejaba esquinas blancas) y el nombre en azul marino (`--color-brand-navy` en `tokens.css`).
+- Los recibos PDF (recepción, venta y equipaje) llevan `logo-recibo.png`, monocromo para el rollo térmico, pegado al título; la tarjeta de registro lleva el logo horizontal a color.
+- Capturas del README regeneradas con la identidad nueva.
+- Activar o desactivar un cliente, una tarifa o un tipo de habitación va por `POST` con `csrf_token` en el cuerpo, con contrato dual (JSON si la petición es AJAX, redirect con mensaje en sesión si no); el nuevo estado se recalcula desde la BD. `desactivar_persona.php`, `desactivar_tarifa.php` y `desactivar_tipo_habitacion.php` rechazan `GET`.
+- El selector de estado del modal de categorías usa Select2.
+- `Pago::verificarConsistencia()` y sus nuevos hermanos devuelven `null` ante un error de consulta; antes devolvían `[]`, que se leía como «0 divergencias».
+
+### Fixed
+
+- Verificar una limpieza ya no libera una habitación ocupada ni una en mantenimiento: el trigger `tr_verificar_limpieza_completada` ponía la habitación en `disponible` sin comprobar la estancia en curso, y una habitación con huésped podía venderse dos veces. La liberación queda solo en `AsignacionLimpieza::liberarHabitacionSiLimpia()`.
+- XSS almacenado en los dashboards: el nombre del tipo de habitación y del baño se imprimía sin escapar en el mapa de habitaciones y en las tarjetas de baños, habitaciones y limpieza.
+- El mapa de habitaciones del administrador construía el identificador de su modal con un atributo que no existía.
+- En tarifas y tipos de habitación el botón de estado solo respondía en la primera página del listado: el enlace no era delegado.
+
+### Removed
+
+- `public/img/hotel-logo.svg` y `public/img/bunk-bed.png`: el login, la barra lateral y el favicon usan `public/img/brand/`.
+- Trigger `tr_verificar_limpieza_completada` (AFTER UPDATE ON `asignaciones_limpieza`).
+- `public/js/modules/clientes/show-persona.js`, `tarifas/show-tarifas.js` y `tipohabitacion/show-tipo-habitacion.js`: su único contenido era el cambio de estado por `GET`.
+
+### Security
+
+- `libs/` deja de servirse por HTTP (los ejemplos de TCPDF eran accesibles públicamente).
+- Desaparece el último cambio de estado por `GET` con `csrf_token` en la URL.
+
+### Migración
+
+En bases ya desplegadas, en este orden:
+
+```sql
+DROP TRIGGER IF EXISTS `tr_verificar_limpieza_completada`;
+
+-- Debe devolver 0 filas antes de añadir el UNIQUE (habitaciones con más de una estancia en curso).
+SELECT idhabitacion, COUNT(*) FROM recepcion WHERE estado = 'en_curso' GROUP BY idhabitacion HAVING COUNT(*) > 1;
+
+ALTER TABLE `recepcion`
+  ADD COLUMN `habitacion_en_curso` int(11) AS (if(`estado` = 'en_curso',`idhabitacion`,NULL)) PERSISTENT AFTER `observaciones`,
+  ADD UNIQUE KEY `uq_recepcion_habitacion_en_curso` (`habitacion_en_curso`);
+```
+
+El trigger pudo dejar habitaciones `disponible` con un huésped dentro; conviene revisarlas y corregirlas a mano:
+
+```sql
+SELECT r.idrecepcion, r.idhabitacion, h.estado
+FROM recepcion r JOIN habitaciones h ON h.id_habitacion = r.idhabitacion
+WHERE r.estado = 'en_curso' AND h.estado <> 'ocupada';
+```
+
+Los equipajes anteriores al folio no tienen líneas en `pagos` y la nueva verificación los reporta como divergencia. Para listarlos:
+
+```sql
+SELECT a.idalmacen, a.monto, a.estado
+FROM almacenamiento_equipaje a LEFT JOIN pagos p ON p.idequipaje = a.idalmacen
+WHERE p.id_pago IS NULL;
+```
+
+### Docs
+
+- `CLAUDE.md`, `PROMPTS.md` y `README.md` describen la liberación de habitaciones sin trigger, la unicidad de la estancia en curso, el flujo único de estado activo/inactivo, la verificación de consistencia de los cuatro libros mayores y las cabeceras de seguridad.
+- README y `.env.example` quedan sincronizados con la versión `1.9.3`.
+- `CLAUDE.md` documenta `public/img/brand/`, la página 404 y las reglas de uso de la marca; el README muestra el logo y las capturas nuevas.
+
 ## [1.9.2] - 2026-12-05
 
 Corrección de bloqueos concurrentes en ventas y unificación de la presentación de estado de usuarios.
@@ -876,6 +956,7 @@ Primera versión pública de HotelFlow.
 - Verificado que no existan credenciales, datos personales ni información de negocio real en el código versionado.
 - `.env` excluido de control de versiones; `.env.example` documentado con valores de ejemplo.
 
+[1.9.3]: https://github.com/WorkTeam01/HotelFlow/compare/1.9.2...1.9.3
 [1.9.2]: https://github.com/WorkTeam01/HotelFlow/compare/1.9.1...1.9.2
 [1.9.1]: https://github.com/WorkTeam01/HotelFlow/compare/1.9.0...1.9.1
 [1.9.0]: https://github.com/WorkTeam01/HotelFlow/compare/1.8.3...1.9.0
