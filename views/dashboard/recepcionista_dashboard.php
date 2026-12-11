@@ -100,7 +100,7 @@ require_once __DIR__ . '/../../controllers/limpieza/AsignacionLimpiezaController
                             $texto_estado = $ui_estado['label'];
                             $icono_estado = 'fa-' . $ui_estado['icono'];
                         ?>
-                            <div class="col-lg-6 col-md-12 mb-3 bano-item" data-estado="<?= $estado ?>" data-numero="<?= $bano['numero'] ?>">
+                            <div class="col-lg-6 col-md-12 mb-3 bano-item" data-estado="<?= htmlspecialchars($estado) ?>" data-numero="<?= htmlspecialchars($bano['numero'] ?? '') ?>">
                                 <div class="card h-100">
                                     <div class="card-body text-center">
                                         <div class="mb-2">
@@ -277,7 +277,7 @@ require_once __DIR__ . '/../../controllers/limpieza/AsignacionLimpiezaController
                             $texto_estado = $ui_estado['label'];
                             $icono_estado = 'fa-' . $ui_estado['icono'];
                         ?>
-                            <div class="col-md-3 col-sm-6 mb-4 habitacion-item" data-estado="<?= $estado ?>" data-numero="<?= $habitacion['numero'] ?>">
+                            <div class="col-md-3 col-sm-6 mb-4 habitacion-item" data-estado="<?= htmlspecialchars($estado) ?>" data-numero="<?= htmlspecialchars($habitacion['numero'] ?? '') ?>">
                                 <div class="card h-100">
                                     <div class="card-body text-center">
                                         <div class="mb-3">

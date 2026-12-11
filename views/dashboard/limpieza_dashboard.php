@@ -119,7 +119,7 @@
                             $texto_estado = $ui_estado['label'];
                             $icono_estado = 'fa-' . $ui_estado['icono'];
                             ?>
-                            <div class="col-md-3 col-sm-6 mb-4 habitacion-card-pendiente" data-estado="<?= $estado ?>" data-numero="<?= $asignacion['numero_habitacion'] ?>">
+                            <div class="col-md-3 col-sm-6 mb-4 habitacion-card-pendiente" data-estado="<?= htmlspecialchars($estado) ?>" data-numero="<?= htmlspecialchars($asignacion['numero_habitacion'] ?? '') ?>">
                                 <div class="card h-100">
                                     <div class="card-body text-center">
                                         <div class="mb-3">
@@ -211,7 +211,7 @@
                             $texto_estado = $ui_estado['label'];
                             $icono_estado = 'fa-' . $ui_estado['icono'];
                             ?>
-                            <div class="col-md-3 col-sm-6 mb-4 habitacion-card-completada" data-numero="<?= $asignacion['numero_habitacion'] ?>">
+                            <div class="col-md-3 col-sm-6 mb-4 habitacion-card-completada" data-numero="<?= htmlspecialchars($asignacion['numero_habitacion'] ?? '') ?>">
                                 <div class="card h-100">
                                     <div class="card-body text-center">
                                         <div class="mb-3">

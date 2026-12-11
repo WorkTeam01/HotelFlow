@@ -407,16 +407,16 @@ function renderizarMapaHabitaciones() {
 
             // Crear elemento de habitación
             const habElement = $(`
-                <div class="habitacion-item m-1" data-estado="${habitacion.estado}" data-piso="${habitacion.idpiso}">
-                    <a href="${BASE_URL}views/habitaciones/show.php?id=${habitacion.id_habitacion}"
+                <div class="habitacion-item m-1" data-id="${escapeHtml(habitacion.id_habitacion)}" data-estado="${escapeHtml(habitacion.estado)}" data-piso="${escapeHtml(habitacion.idpiso)}">
+                    <a href="${BASE_URL}views/habitaciones/show.php?id=${encodeURIComponent(habitacion.id_habitacion)}"
                        class="btn btn-${clase} position-relative" 
                        style="width: 70px; height: 70px;"
-                       data-toggle="tooltip" title="${capitalizeFirstLetter(habitacion.estado)} - ${habitacion.tipo_habitacion}">
+                       data-toggle="tooltip" title="${escapeHtml(capitalizeFirstLetter(habitacion.estado))} - ${escapeHtml(habitacion.tipo_habitacion)}">
                         <i class="fas fa-${icono} position-absolute" 
                            style="top: 15px; left: 50%; transform: translateX(-50%); font-size: 1.2rem;"></i>
                         <span class="position-absolute" 
                               style="bottom: 12px; left: 50%; transform: translateX(-50%); font-size: 14px; font-weight: bold;">
-                            ${habitacion.numero}
+                            ${escapeHtml(habitacion.numero)}
                         </span>
                     </a>
                 </div>
@@ -493,7 +493,7 @@ function initializeHabitacionTooltips() {
             });
 
             // Crear modal de información para esta habitación
-            const modalId = 'modal-habitacion-' + $link.closest('.habitacion-item').data('numero');
+            const modalId = 'modal-habitacion-' + $link.closest('.habitacion-item').data('id');
             const $modal = $(`
                 <div class="modal fade" id="${modalId}" tabindex="-1" role="dialog" aria-hidden="true">
                     <div class="modal-dialog modal-dialog-centered" role="document">
@@ -505,11 +505,11 @@ function initializeHabitacionTooltips() {
                                 </button>
                             </div>
                             <div class="modal-body">
-                                <p>${tooltipTitle}</p>
+                                <p>${escapeHtml(tooltipTitle)}</p>
                             </div>
                             <div class="modal-footer">
                                 <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
-                                <a href="${originalHref}" class="btn btn-primary">Ver detalles</a>
+                                <a href="${escapeHtml(originalHref)}" class="btn btn-primary">Ver detalles</a>
                             </div>
                         </div>
                     </div>
