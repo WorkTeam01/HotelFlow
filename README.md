@@ -6,12 +6,14 @@
 
 **Sistema integral para la administración de establecimientos hoteleros**
 
-[![Versión](https://img.shields.io/badge/Versión-1.9.3-blue?style=flat-square)](CHANGELOG.md)
+[![Versión](https://img.shields.io/badge/Versión-1.10.0-blue?style=flat-square)](CHANGELOG.md)
+[![CI](https://github.com/WorkTeam01/HotelFlow/actions/workflows/ci.yml/badge.svg)](https://github.com/WorkTeam01/HotelFlow/actions/workflows/ci.yml)
 [![PHP](https://img.shields.io/badge/PHP-8.2+-777BB4?style=flat-square&logo=php&logoColor=white)](https://php.net)
 [![MariaDB](https://img.shields.io/badge/MariaDB-10.4+-003545?style=flat-square&logo=mariadb&logoColor=white)](https://mariadb.org)
 [![Bootstrap](https://img.shields.io/badge/Bootstrap-4-7952B3?style=flat-square&logo=bootstrap&logoColor=white)](https://getbootstrap.com)
 [![License](https://img.shields.io/badge/Licencia-MIT-green?style=flat-square)](LICENSE)
 
+[Capturas](#capturas-de-pantalla) •
 [Características](#características) •
 [Instalación](#instalación) •
 [Arquitectura](#arquitectura) •
@@ -29,6 +31,8 @@ Aplicación web diseñada para la gestión completa de hoteles y establecimiento
 
 ## Capturas de pantalla
 
+Todas las capturas usan los datos de demostración incluidos (`database/seed.sql`).
+
 ### Login
 
 Acceso al sistema con autenticación de usuario y control de roles, con la identidad visual de HotelFlow.
@@ -39,7 +43,7 @@ Acceso al sistema con autenticación de usuario y control de roles, con la ident
 
 ### Dashboard
 
-Panel de métricas en tiempo real, adaptado según el rol del usuario.
+Panel por rol: indicadores del día, actividad de los últimos 7 días, estado de los baños, productos con stock bajo, mapa de habitaciones por piso y accesos rápidos.
 
 ![Dashboard](public/img/screenshots/dashboard.png)
 
@@ -77,14 +81,15 @@ Historial con indicadores (pendientes por recibir, invertido y compras del mes, 
 
 ## Características
 
-| Módulo           | Funcionalidades                                                                                                                                                                                                           |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Habitaciones** | Gestión por tipo, piso y estado. Sistema de tarifas y galería de imágenes                                                                                                                                                 |
-| **Recepción**    | Panel único con tabs Hoy / Mapa de habitaciones / Historial, KPIs del día, folio de huésped con cargos/pagos múltiples, check-in/out, cambio de habitación auditable, validación de solape, recibos y tarjeta de registro |
-| **Servicios**    | Baños con cobro en pagos o cargo al folio del huésped, control de ocupación y duración, limpieza y almacenamiento de equipaje con folio de pagos, alerta de permanencia y recibos PDF                                     |
-| **Comercial**    | Punto de venta con pago único/mixto y recibo térmico, control de inventario, compras y reportes exportables (PDF/Excel)                                                                                                   |
-| **Dashboard**    | Métricas en tiempo real, estadísticas por rol y exportación de reportes                                                                                                                                                   |
-| **Usuarios**     | Sistema de roles (Admin, Recepcionista, Limpieza) con permisos granulares                                                                                                                                                 |
+| Módulo           | Funcionalidades                                                                                                                                                                                                                                          |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Habitaciones** | Gestión por tipo, piso y estado. Sistema de tarifas y galería de imágenes                                                                                                                                                                                |
+| **Recepción**    | Panel único con tabs Hoy / Mapa de habitaciones / Historial, KPIs del día, folio de huésped con cargos/pagos múltiples, check-in/out, cambio de habitación auditable, validación de solape, recibos y tarjeta de registro                                |
+| **Servicios**    | Baños con cobro en pagos o cargo al folio del huésped, control de ocupación y duración, limpieza y almacenamiento de equipaje con folio de pagos, alerta de permanencia y recibos PDF                                                                    |
+| **Comercial**    | Punto de venta con pago único/mixto y recibo térmico, control de inventario y compras; los listados se exportan a PDF, Excel, CSV o impresión                                                                                                            |
+| **Dashboard**    | Indicadores en tiempo real, gráfico de actividad, mapa de habitaciones y accesos rápidos, con una vista distinta para Administrador, Recepcionista y Limpieza                                                                                            |
+| **Usuarios**     | Sistema de roles (Admin, Recepcionista, Limpieza) con permisos granulares                                                                                                                                                                                |
+| **Seguridad**    | Token CSRF en toda escritura, permisos por cargo verificados en cada endpoint, bloqueo de intentos fallidos de login por correo e IP, sesiones que se cierran al desactivar al usuario, validación de imágenes por su contenido y cabeceras HTTP seguras |
 
 ## Requisitos
 
@@ -211,7 +216,7 @@ HotelFlow/
 
 ### Servicios
 
-- **Baño y Limpieza:** Cobro del baño en el libro de pagos o cargo al folio del huésped, ocupación y duración por baño, asignación de tareas, precios dinámicos
+- **Baño y Limpieza:** Cobro del baño en el libro de pagos o cargo al folio del huésped, ocupación y duración por baño, asignación de tareas con matriz de estados por cargo (la habitación se libera al completar y la recepcionista verifica), precios dinámicos
 - **Equipaje:** Control de entrada/salida con folio de pagos (cargo + pago al registrar), estados (almacenado, vencido, retirado, perdido, dañado), alerta de permanencia configurable (`EQUIPAJE_DIAS_ALERTA`), historial por ticket, cambios de estado con confirmación (un retirado es final) y recibos PDF
 
 ### Productos
@@ -230,13 +235,18 @@ HotelFlow/
 - Gestión de compras con indicadores en el listado, selector de productos por nombre o código (o lector de código de barras) y cambio de estado desde el listado y el detalle: el stock entra al inventario al completarlas y solo el Administrador completa o cancela (una compra pendiente no lo modifica)
 - Reportes exportables desde el listado (PDF, Excel, CSV, imprimir)
 
+### Dashboard
+
+- Tres vistas según el rol: Administrador (ocupación, ingresos, actividad de 7 días, stock bajo, baños y equipo), Recepcionista (habitaciones, baños y limpieza del día) y Limpieza (sus asignaciones con acciones de estado)
+- Mapa de habitaciones por piso con filtros por estado y vocabulario de color único: verde disponible, amarillo ocupada, gris por limpiar, rojo mantenimiento
+
 ### Roles y Permisos
 
-| Rol               | Acceso                                                   |
-| ----------------- | -------------------------------------------------------- |
-| **Administrador** | Acceso completo; único rol con gestión de usuarios       |
-| **Recepcionista** | Habitaciones, huéspedes, check-in/out, ventas            |
-| **Limpieza**      | Dashboard especializado, asignaciones, cambio de estados |
+| Rol               | Acceso                                                                                               |
+| ----------------- | ---------------------------------------------------------------------------------------------------- |
+| **Administrador** | Acceso completo; único rol con gestión de usuarios                                                   |
+| **Recepcionista** | Habitaciones, huéspedes, check-in/out, ventas, crear y verificar asignaciones de limpieza            |
+| **Limpieza**      | Dashboard especializado; avanza solo sus propias asignaciones (pendiente → en progreso → completada) |
 
 ## Base de Datos
 
@@ -262,7 +272,7 @@ Las contribuciones son bienvenidas. Para colaborar:
 composer install                                 # solo PHPStan
 vendor/bin/phpstan analyse --memory-limit=1G     # nivel 1; el baseline congela los errores existentes
 php tests/preparar-bd.php                        # recrea db_hotel_flow_test desde database/db_hotel_flow.sql
-php tests/run.php                                # tests de caracterización (recepción, compras, baño, ventas, equipaje, limpieza, consistencia)
+php tests/run.php                                # tests de caracterización y reglas de dominio (recepción, folio, compras, baño, ventas, equipaje, limpieza, rate-limit del login, CHECKs del esquema, guardas de módulo, consistencia)
 php tests/preparar-bd.php --seed                 # lo mismo, cargando además los datos de demostración
 php tests/verificar-consistencia.php             # exige que el seed cuadre con los libros mayores
 ```
