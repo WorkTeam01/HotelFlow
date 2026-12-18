@@ -860,14 +860,16 @@ ALTER TABLE `compra`
 --
 ALTER TABLE `detallecompra`
   ADD CONSTRAINT `detallecompra_ibfk_1` FOREIGN KEY (`idcompra`) REFERENCES `compra` (`idcompra`),
-  ADD CONSTRAINT `detallecompra_ibfk_2` FOREIGN KEY (`idproducto`) REFERENCES `productos` (`idproducto`);
+  ADD CONSTRAINT `detallecompra_ibfk_2` FOREIGN KEY (`idproducto`) REFERENCES `productos` (`idproducto`),
+  ADD CONSTRAINT `chk_detallecompra_cantidad` CHECK (`cantidad` > 0);
 
 --
 -- Filtros para la tabla `detalleventa`
 --
 ALTER TABLE `detalleventa`
   ADD CONSTRAINT `detalleventa_ibfk_1` FOREIGN KEY (`idventa`) REFERENCES `venta` (`idventa`),
-  ADD CONSTRAINT `detalleventa_ibfk_2` FOREIGN KEY (`idproducto`) REFERENCES `productos` (`idproducto`);
+  ADD CONSTRAINT `detalleventa_ibfk_2` FOREIGN KEY (`idproducto`) REFERENCES `productos` (`idproducto`),
+  ADD CONSTRAINT `chk_detalleventa_cantidad` CHECK (`cantidad` > 0);
 
 --
 -- Filtros para la tabla `habitaciones`
@@ -885,7 +887,8 @@ ALTER TABLE `pagos`
   ADD CONSTRAINT `pagos_ibfk_3` FOREIGN KEY (`idusuario`) REFERENCES `usuarios` (`idusuario`),
   ADD CONSTRAINT `pagos_ibfk_4` FOREIGN KEY (`id_pago_reversado`) REFERENCES `pagos` (`id_pago`),
   ADD CONSTRAINT `pagos_ibfk_5` FOREIGN KEY (`idservicio_bano`) REFERENCES `servicio_bano` (`idservicio`),
-  ADD CONSTRAINT `chk_pagos_origen` CHECK (`idequipaje` IS NULL OR (`idrecepcion` IS NULL AND `idservicio_bano` IS NULL));
+  ADD CONSTRAINT `chk_pagos_origen` CHECK (`idequipaje` IS NULL OR (`idrecepcion` IS NULL AND `idservicio_bano` IS NULL)),
+  ADD CONSTRAINT `chk_pagos_monto` CHECK (`montototal` > 0);
 
 --
 -- Filtros para la tabla `pagoventa`
@@ -905,7 +908,8 @@ ALTER TABLE `permiso_usuario`
 -- Filtros para la tabla `productos`
 --
 ALTER TABLE `productos`
-  ADD CONSTRAINT `productos_ibfk_1` FOREIGN KEY (`idcategoria`) REFERENCES `categoria` (`idcategoria`);
+  ADD CONSTRAINT `productos_ibfk_1` FOREIGN KEY (`idcategoria`) REFERENCES `categoria` (`idcategoria`),
+  ADD CONSTRAINT `chk_productos_stock` CHECK (`stock` >= 0);
 
 --
 -- Filtros para la tabla `recepcion`
@@ -914,7 +918,8 @@ ALTER TABLE `recepcion`
   ADD CONSTRAINT `recepcion_ibfk_1` FOREIGN KEY (`idcliente`) REFERENCES `persona` (`idpersona`),
   ADD CONSTRAINT `recepcion_ibfk_2` FOREIGN KEY (`idhabitacion`) REFERENCES `habitaciones` (`id_habitacion`),
   ADD CONSTRAINT `recepcion_ibfk_3` FOREIGN KEY (`idusuario`) REFERENCES `usuarios` (`idusuario`),
-  ADD CONSTRAINT `recepcion_ibfk_4` FOREIGN KEY (`idtarifa`) REFERENCES `tarifas` (`idtarifa`);
+  ADD CONSTRAINT `recepcion_ibfk_4` FOREIGN KEY (`idtarifa`) REFERENCES `tarifas` (`idtarifa`),
+  ADD CONSTRAINT `chk_recepcion_salida` CHECK (`fechasalida_prevista` IS NULL OR `fechasalida_prevista` > `fechaentrada`);
 
 --
 -- Filtros para la tabla `recepcion_movimientos`
