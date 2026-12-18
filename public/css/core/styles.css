@@ -242,6 +242,13 @@ a .info-btn {
 .info-box {
     --ib-tono: var(--color-secondary);
     --ib-tinta: var(--color-white);
+    /* Alto común: los KPI con tercera línea (descripción) y los de una línea quedan iguales */
+    min-height: 96px;
+}
+
+/* AdminLTE fija line-height 1.8: con tres líneas el contenido llegaba a 90 px y la caja a 106 */
+.info-box .info-box-content {
+    line-height: 1.4;
 }
 
 .info-box.bg-success,

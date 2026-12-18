@@ -115,10 +115,6 @@
 
 /* Estilos para info boxes en móviles */
 @media (max-width: 576px) {
-    .info-box {
-        min-height: 80px;
-    }
-
     .info-box-icon {
         width: 50px;
         height: 50px;

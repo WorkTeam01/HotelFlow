@@ -51,7 +51,6 @@
 
 /* ── KPI bar ────────────────────────────────────────────────────────── */
 .rec-kpi .info-box {
-    min-height: auto;
     margin-bottom: 0.75rem;
 }
 .rec-kpi .info-box-number {
