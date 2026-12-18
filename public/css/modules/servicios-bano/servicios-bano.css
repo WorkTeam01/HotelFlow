@@ -79,8 +79,7 @@
 
 /* Acciones con texto blanco ≥4.5:1: los tonos base de Bootstrap (success 3.13:1, primary 3.98:1, info 3.04:1) no llegan */
 .servicios-bano-pagina .btn-success,
-.servicios-bano-pagina .card-success:not(.card-outline) > .card-header,
-.servicios-bano-pagina .info-box.bg-success {
+.servicios-bano-pagina .card-success:not(.card-outline) > .card-header {
     background-color: var(--color-success-dark);
     border-color: var(--color-success-dark);
 }

@@ -140,19 +140,17 @@
     border-color: var(--color-info-darker);
 }
 
-/* Cajas de statistic y barras de progreso con texto blanco a 16px o 12px:
+/* Cajas small-box y barras de progreso con texto blanco a 16px o 12px:
    los fondos success/info dan 3.13:1 y 3.04:1. Los fondos .bg-* llevan
    !important en AdminLTE/BS5, por eso estos overrides también. El warning
    de la barra se oscurece porque su texto es blanco (1.63:1 sobre #ffc107);
    el danger (4.53:1) y el warning de las cajas (texto oscuro) pasan ya. */
 .productos-pagina .small-box.bg-success,
-.productos-pagina .info-box.bg-success,
 .productos-pagina .progress-bar.bg-success {
     background-color: var(--color-success-dark) !important;
 }
 
 .productos-pagina .small-box.bg-info,
-.productos-pagina .info-box.bg-info,
 .productos-pagina .progress-bar.bg-info {
     background-color: var(--color-info-dark) !important;
 }

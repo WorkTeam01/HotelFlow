@@ -38,9 +38,6 @@ $dashboard_data = [
                 <span class="info-box-number">
                     <?= $stats['habitaciones']['ocupacion']['ocupadas'] ?? 0 ?>/<?= $stats['habitaciones']['ocupacion']['total'] ?? 0 ?>
                 </span>
-                <div class="progress">
-                    <div class="progress-bar" style="width: <?= $stats['habitaciones']['ocupacion']['porcentaje'] ?? 0 ?>%"></div>
-                </div>
                 <span class="progress-description">
                     <?= $stats['habitaciones']['ocupacion']['porcentaje'] ?? 0 ?>% de ocupación actual
                 </span>

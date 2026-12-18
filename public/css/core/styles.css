@@ -232,3 +232,82 @@ a .info-btn {
     font-weight: 700;
     letter-spacing: -0.01em;
 }
+
+/* ── info-box: solo el icono lleva color ─────────────────────────────────
+   AdminLTE pinta la caja completa con .bg-* / .bg-gradient-* (!important). Aquí la caja
+   queda neutra y el tono pasa al icono mediante --ib-tono (fondo) y --ib-tinta (icono).
+   Los tonos usan los pasos -dark de tokens.css para que el icono blanco llegue a ≥4.5:1
+   (success/info/primary base dan 3.13/3.04/3.98); el warning conserva su amarillo con
+   icono oscuro. La especificidad (0,2,0) supera a .bg-* (0,1,0) con el mismo !important. */
+.info-box {
+    --ib-tono: var(--color-secondary);
+    --ib-tinta: var(--color-white);
+}
+
+.info-box.bg-success,
+.info-box.bg-gradient-success,
+.info-box-icon.bg-success {
+    --ib-tono: var(--color-success-dark);
+}
+
+.info-box.bg-info,
+.info-box.bg-gradient-info,
+.info-box-icon.bg-info {
+    --ib-tono: var(--color-info-dark);
+}
+
+.info-box.bg-primary,
+.info-box.bg-gradient-primary,
+.info-box-icon.bg-primary {
+    --ib-tono: var(--color-primary-dark);
+}
+
+.info-box.bg-danger,
+.info-box.bg-gradient-danger,
+.info-box-icon.bg-danger {
+    --ib-tono: var(--color-danger-dark);
+}
+
+.info-box.bg-warning,
+.info-box.bg-gradient-warning,
+.info-box-icon.bg-warning {
+    --ib-tono: var(--color-warning);
+    --ib-tinta: var(--color-warning-ink);
+}
+
+.info-box.bg-secondary,
+.info-box.bg-gradient-secondary,
+.info-box-icon.bg-secondary {
+    --ib-tono: var(--color-secondary);
+}
+
+/* Caja neutra (también las bg-light de las guías de los formularios) */
+.info-box[class*="bg-"] {
+    background: var(--color-white) !important;
+    color: var(--color-text) !important;
+}
+
+.info-box[class*="bg-"]:not(.bg-light) > .info-box-icon:not([class*="bg-"]) {
+    background-color: var(--ib-tono);
+    color: var(--ib-tinta);
+}
+
+.info-box[class*="bg-"]:not(.bg-light) .info-box-text,
+.info-box[class*="bg-"]:not(.bg-light) .progress-description {
+    color: var(--color-text-secondary);
+}
+
+/* Icono con su propio .bg-*: se sustituye el fondo base de AdminLTE por el tono accesible */
+.info-box-icon[class*="bg-"] {
+    background: var(--ib-tono) !important;
+    color: var(--ib-tinta) !important;
+}
+
+/* Barra de progreso dentro de una caja neutra: AdminLTE la dibuja en blanco */
+.info-box[class*="bg-"] .progress {
+    background-color: var(--color-border);
+}
+
+.info-box[class*="bg-"] .progress-bar {
+    background-color: var(--ib-tono);
+}
