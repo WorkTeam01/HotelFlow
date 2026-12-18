@@ -269,7 +269,8 @@ class AsignacionLimpieza
     public function crear($datos)
     {
         try {
-            // Validar datos antes de crear
+            // Toda asignación nace pendiente: el avance pasa solo por actualizarEstado().
+            $datos['estado'] = 'pendiente';
             $errores = $this->validarDatos($datos);
             if (!empty($errores)) {
                 $this->lastError = implode(', ', $errores);
@@ -302,177 +303,183 @@ class AsignacionLimpieza
     }
 
     /**
-     * Actualiza una asignación de limpieza existente
-     * 
+     * Edita los datos de una asignación (responsable, habitación, fecha, hora, observaciones).
+     * El estado nunca se escribe aquí: cambia solo por actualizarEstado(). Bloquea la fila para
+     * serializar con un cambio de estado concurrente.
+     *
      * @param int $id ID de la asignación de limpieza
      * @param array $datos Datos de la asignación de limpieza
      * @return bool True si se actualizó correctamente, False en caso contrario
      */
     public function actualizar($id, $datos)
     {
+        $transaccionPropia = !$this->conexion->inTransaction();
         try {
-            // Verificar si la asignación está en estado "verificada"
-            $query = "SELECT estado FROM {$this->tabla} WHERE idasignacion = :id";
-            $stmt = $this->conexion->prepare($query);
-            $stmt->bindParam(':id', $id, PDO::PARAM_INT);
-            $stmt->execute();
-            $estado_actual = $stmt->fetchColumn();
-
-            if ($estado_actual === 'verificada') {
-                $this->lastError = 'No se puede modificar una asignación que ya ha sido verificada';
-                return false;
-            }
-
-            // Validar datos antes de actualizar
-            $errores = $this->validarDatos($datos, $id);
-            if (!empty($errores)) {
-                $this->lastError = implode(', ', $errores);
-                return false;
-            }
-
-            $query = "UPDATE {$this->tabla} SET 
-                  idusuario = :idusuario,
-                  idhabitacion = :idhabitacion, 
-                  fecha = :fecha, 
-                  hora = :hora, 
-                  estado = :estado, 
-                  observaciones = :observaciones 
-                  WHERE idasignacion = :id";
-
-            $stmt = $this->conexion->prepare($query);
-            $stmt->bindParam(':idusuario', $datos['idusuario'], PDO::PARAM_INT);
-            $stmt->bindParam(':idhabitacion', $datos['idhabitacion'], PDO::PARAM_INT);
-            $stmt->bindParam(':fecha', $datos['fecha'], PDO::PARAM_STR);
-            $stmt->bindParam(':hora', $datos['hora'], PDO::PARAM_STR);
-            $stmt->bindParam(':estado', $datos['estado'], PDO::PARAM_STR);
-
-            // Manejar observaciones que pueden ser NULL
-            if (!empty($datos['observaciones'])) {
-                $stmt->bindParam(':observaciones', $datos['observaciones'], PDO::PARAM_STR);
-            } else {
-                $stmt->bindValue(':observaciones', null, PDO::PARAM_NULL);
-            }
-
-            $stmt->bindParam(':id', $id, PDO::PARAM_INT);
-
-            if (!$stmt->execute()) {
-                return false;
-            }
-
-            $this->liberarHabitacionSiLimpia($id, $datos['estado']);
-            return true;
-        } catch (PDOException $e) {
-            error_log('[' . static::class . '] ' . $e->getMessage());
-            $this->lastError = 'Ocurrió un error inesperado. Intente nuevamente.';
-            return false;
-        }
-    }
-
-    /**
-     * Al completar o verificar una limpieza, la habitación vuelve a estar disponible
-     * (solo si seguía "por limpiar" y no tiene una estancia en curso). Orden de bloqueo
-     * canónico: recepcion y luego habitaciones.
-     *
-     * @param int $idasignacion
-     * @param string $estado Estado que acaba de quedar en la asignación
-     */
-    private function liberarHabitacionSiLimpia($idasignacion, $estado)
-    {
-        if (!in_array($estado, ['completada', 'verificada'], true)) {
-            return;
-        }
-
-        $transaccionPropia = false;
-        try {
-            $stmt = $this->conexion->prepare("SELECT idhabitacion FROM {$this->tabla} WHERE idasignacion = :id");
-            $stmt->bindValue(':id', (int)$idasignacion, PDO::PARAM_INT);
-            $stmt->execute();
-            $idhabitacion = $stmt->fetchColumn();
-            if (!$idhabitacion) {
-                return;
-            }
-
-            $transaccionPropia = !$this->conexion->inTransaction();
             if ($transaccionPropia) {
                 $this->conexion->beginTransaction();
             }
 
-            $stmtEstancia = $this->conexion->prepare("SELECT idrecepcion FROM recepcion WHERE idhabitacion = :h AND estado = 'en_curso' FOR UPDATE");
-            $stmtEstancia->bindValue(':h', (int)$idhabitacion, PDO::PARAM_INT);
-            $stmtEstancia->execute();
-            $conEstancia = $stmtEstancia->fetchColumn() !== false;
+            $stmt = $this->conexion->prepare("SELECT estado FROM {$this->tabla} WHERE idasignacion = :id FOR UPDATE");
+            $stmt->bindValue(':id', (int)$id, PDO::PARAM_INT);
+            $stmt->execute();
+            $estadoActual = $stmt->fetchColumn();
 
-            $stmtLock = $this->conexion->prepare("SELECT estado FROM habitaciones WHERE id_habitacion = :h FOR UPDATE");
-            $stmtLock->bindValue(':h', (int)$idhabitacion, PDO::PARAM_INT);
-            $stmtLock->execute();
-
-            if (!$conEstancia && $stmtLock->fetchColumn() === 'limpieza') {
-                $stmtUpd = $this->conexion->prepare("UPDATE habitaciones SET estado = 'disponible' WHERE id_habitacion = :h");
-                $stmtUpd->bindValue(':h', (int)$idhabitacion, PDO::PARAM_INT);
-                $stmtUpd->execute();
+            if ($estadoActual === false) {
+                return $this->abortarCambioEstado($transaccionPropia, 'La asignación de limpieza no existe');
             }
+            if ($estadoActual === 'verificada') {
+                return $this->abortarCambioEstado($transaccionPropia, 'No se puede modificar una asignación que ya ha sido verificada');
+            }
+
+            $errores = $this->validarDatos($datos, (int)$id);
+            if (!empty($errores)) {
+                return $this->abortarCambioEstado($transaccionPropia, implode(', ', $errores));
+            }
+
+            $stmtUpd = $this->conexion->prepare("UPDATE {$this->tabla} SET
+                  idusuario = :idusuario,
+                  idhabitacion = :idhabitacion,
+                  fecha = :fecha,
+                  hora = :hora,
+                  observaciones = :observaciones
+                  WHERE idasignacion = :id");
+            $stmtUpd->bindValue(':idusuario', (int)$datos['idusuario'], PDO::PARAM_INT);
+            $stmtUpd->bindValue(':idhabitacion', (int)$datos['idhabitacion'], PDO::PARAM_INT);
+            $stmtUpd->bindValue(':fecha', $datos['fecha'], PDO::PARAM_STR);
+            $stmtUpd->bindValue(':hora', $datos['hora'], PDO::PARAM_STR);
+            $stmtUpd->bindValue(':observaciones', !empty($datos['observaciones']) ? $datos['observaciones'] : null, empty($datos['observaciones']) ? PDO::PARAM_NULL : PDO::PARAM_STR);
+            $stmtUpd->bindValue(':id', (int)$id, PDO::PARAM_INT);
+            $stmtUpd->execute();
 
             if ($transaccionPropia) {
                 $this->conexion->commit();
             }
+            return true;
         } catch (PDOException $e) {
             if ($transaccionPropia && $this->conexion->inTransaction()) {
                 $this->conexion->rollBack();
             }
             error_log('[' . static::class . '] ' . $e->getMessage());
-        }
-    }
-
-    /**
-     * Actualiza el estado de una asignación de limpieza
-     * 
-     * @param int $id ID de la asignación de limpieza
-     * @param string $estado Nuevo estado ('pendiente', 'enprogreso', 'completada', 'verificada')
-     * @return bool True si se actualizó correctamente, False en caso contrario
-     */
-    public function actualizarEstado($id, $estado)
-    {
-        try {
-            // Una asignación verificada es definitiva (igual que en actualizar())
-            $stmtActual = $this->conexion->prepare("SELECT estado FROM {$this->tabla} WHERE idasignacion = :id");
-            $stmtActual->bindParam(':id', $id, PDO::PARAM_INT);
-            $stmtActual->execute();
-            if ($stmtActual->fetchColumn() === 'verificada' && $estado !== 'verificada') {
-                $this->lastError = 'No se puede modificar una asignación que ya ha sido verificada';
-                return false;
-            }
-
-            $query = "UPDATE {$this->tabla} SET estado = :estado WHERE idasignacion = :id";
-            $stmt = $this->conexion->prepare($query);
-            $stmt->bindParam(':estado', $estado, PDO::PARAM_STR);
-            $stmt->bindParam(':id', $id, PDO::PARAM_INT);
-            if (!$stmt->execute()) {
-                return false;
-            }
-
-            $this->liberarHabitacionSiLimpia($id, $estado);
-            return true;
-        } catch (PDOException $e) {
-            error_log('[' . static::class . '] ' . $e->getMessage());
             $this->lastError = 'Ocurrió un error inesperado. Intente nuevamente.';
             return false;
         }
     }
 
     /**
-     * Elimina una asignación de limpieza
-     * 
-     * @param int $id ID de la asignación de limpieza
-     * @return bool True si se eliminó correctamente, False en caso contrario
+     * Avance lineal de una limpieza; no hay retrocesos ni saltos.
      */
-    public function eliminar($id)
+    public const TRANSICIONES = [
+        'pendiente'  => ['enprogreso'],
+        'enprogreso' => ['completada'],
+        'completada' => ['verificada'],
+        'verificada' => [],
+    ];
+
+    /**
+     * Transiciones que puede ejecutar cada cargo ("origen>destino"). Limpieza avanza las suyas pero
+     * no verifica su propio trabajo; la Recepcionista solo verifica.
+     */
+    public const TRANSICIONES_POR_CARGO = [
+        'Administrador' => ['pendiente>enprogreso', 'enprogreso>completada', 'completada>verificada'],
+        'Recepcionista' => ['completada>verificada'],
+        'Limpieza'      => ['pendiente>enprogreso', 'enprogreso>completada'],
+    ];
+
+    public static function transicionPermitida(string $estadoActual, string $nuevoEstado, string $cargo): bool
     {
+        if (!in_array($nuevoEstado, self::TRANSICIONES[$estadoActual] ?? [], true)) {
+            return false;
+        }
+        return in_array($estadoActual . '>' . $nuevoEstado, self::TRANSICIONES_POR_CARGO[$cargo] ?? [], true);
+    }
+
+    /**
+     * Devuelve la habitación a "disponible" si seguía "por limpiar" y no tiene estancia en curso.
+     * Orden de bloqueo canónico: recepcion y luego habitaciones. Corre dentro de la transacción
+     * del llamador y no atrapa errores, para que un fallo deshaga también el cambio de estado.
+     */
+    private function liberarHabitacionSiLimpia(int $idhabitacion): void
+    {
+        $stmtEstancia = $this->conexion->prepare("SELECT idrecepcion FROM recepcion WHERE idhabitacion = :h AND estado = 'en_curso' FOR UPDATE");
+        $stmtEstancia->bindValue(':h', $idhabitacion, PDO::PARAM_INT);
+        $stmtEstancia->execute();
+        $conEstancia = $stmtEstancia->fetchColumn() !== false;
+
+        $stmtLock = $this->conexion->prepare("SELECT estado FROM habitaciones WHERE id_habitacion = :h FOR UPDATE");
+        $stmtLock->bindValue(':h', $idhabitacion, PDO::PARAM_INT);
+        $stmtLock->execute();
+
+        if (!$conEstancia && $stmtLock->fetchColumn() === 'limpieza') {
+            $stmtUpd = $this->conexion->prepare("UPDATE habitaciones SET estado = 'disponible' WHERE id_habitacion = :h");
+            $stmtUpd->bindValue(':h', $idhabitacion, PDO::PARAM_INT);
+            $stmtUpd->execute();
+        }
+    }
+
+    private function abortarCambioEstado(bool $transaccionPropia, string $mensaje): bool
+    {
+        if ($transaccionPropia && $this->conexion->inTransaction()) {
+            $this->conexion->rollBack();
+        }
+        $this->lastError = $mensaje;
+        return false;
+    }
+
+    /**
+     * Cambia el estado de una asignación respetando la matriz de transiciones y el rol. Al completar
+     * libera la habitación en la misma transacción (orden: asignación, recepción, habitación); dentro
+     * de una transacción abierta por el llamador no hace commit.
+     *
+     * @param int $id ID de la asignación de limpieza
+     * @param string $estado Nuevo estado
+     * @param int $idusuario Usuario que ejecuta el cambio
+     * @param string $cargo Cargo del usuario que ejecuta el cambio
+     * @return bool True si se actualizó correctamente, False en caso contrario
+     */
+    public function actualizarEstado($id, $estado, int $idusuario, string $cargo)
+    {
+        $transaccionPropia = !$this->conexion->inTransaction();
         try {
-            $query = "DELETE FROM {$this->tabla} WHERE idasignacion = :id";
-            $stmt = $this->conexion->prepare($query);
-            $stmt->bindParam(':id', $id, PDO::PARAM_INT);
-            return $stmt->execute();
+            if ($transaccionPropia) {
+                $this->conexion->beginTransaction();
+            }
+
+            $stmt = $this->conexion->prepare("SELECT estado, idhabitacion, idusuario FROM {$this->tabla} WHERE idasignacion = :id FOR UPDATE");
+            $stmt->bindValue(':id', (int)$id, PDO::PARAM_INT);
+            $stmt->execute();
+            $actual = $stmt->fetch(PDO::FETCH_ASSOC);
+            if (!$actual) {
+                return $this->abortarCambioEstado($transaccionPropia, 'La asignación de limpieza no existe');
+            }
+
+            if ($cargo === 'Limpieza' && (int)$actual['idusuario'] !== $idusuario) {
+                return $this->abortarCambioEstado($transaccionPropia, 'Solo puede modificar sus propias asignaciones');
+            }
+            if (!in_array($estado, self::TRANSICIONES[$actual['estado']] ?? [], true)) {
+                return $this->abortarCambioEstado($transaccionPropia, 'Transición de estado no permitida.');
+            }
+            if (!self::transicionPermitida($actual['estado'], $estado, $cargo)) {
+                return $this->abortarCambioEstado($transaccionPropia, 'No tiene permiso para esta transición.');
+            }
+
+            $stmtUpd = $this->conexion->prepare("UPDATE {$this->tabla} SET estado = :estado WHERE idasignacion = :id");
+            $stmtUpd->bindValue(':estado', $estado, PDO::PARAM_STR);
+            $stmtUpd->bindValue(':id', (int)$id, PDO::PARAM_INT);
+            $stmtUpd->execute();
+
+            // Verificar no libera: la habitación pudo volver a "por limpiar" por otra estancia.
+            if ($estado === 'completada') {
+                $this->liberarHabitacionSiLimpia((int)$actual['idhabitacion']);
+            }
+
+            if ($transaccionPropia) {
+                $this->conexion->commit();
+            }
+            return true;
         } catch (PDOException $e) {
+            if ($transaccionPropia && $this->conexion->inTransaction()) {
+                $this->conexion->rollBack();
+            }
             error_log('[' . static::class . '] ' . $e->getMessage());
             $this->lastError = 'Ocurrió un error inesperado. Intente nuevamente.';
             return false;
@@ -496,6 +503,13 @@ class AsignacionLimpieza
         }
     }
 
+    /**
+     * Valida los datos de una asignación de limpieza (versión interna)
+     * 
+     * @param array $datos Datos a validar
+     * @param int|null $id_asignacion ID de la asignación actual (para edición)
+     * @return array Lista de errores encontrados
+     */
     private function validarDatosInterno($datos, $id_asignacion)
     {
         $errores = [];
@@ -503,6 +517,13 @@ class AsignacionLimpieza
         // Validar usuario
         if (empty($datos['idusuario'])) {
             $errores[] = 'El usuario es obligatorio';
+        } else {
+            $stmt = $this->conexion->prepare("SELECT COUNT(*) FROM usuarios WHERE idusuario = :id AND cargo = 'limpieza' AND estado = 1");
+            $stmt->bindValue(':id', (int)$datos['idusuario'], PDO::PARAM_INT);
+            $stmt->execute();
+            if ($stmt->fetchColumn() == 0) {
+                $errores[] = 'El responsable debe ser un usuario de limpieza activo';
+            }
         }
 
         // Validar habitación
@@ -555,13 +576,6 @@ class AsignacionLimpieza
             $errores[] = 'La hora es obligatoria';
         } elseif (!preg_match('/^\d{2}:\d{2}(:\d{2})?$/', $datos['hora'])) {
             $errores[] = 'El formato de hora debe ser HH:MM o HH:MM:SS';
-        }
-
-        // Validar estado
-        if (empty($datos['estado'])) {
-            $errores[] = 'El estado es obligatorio';
-        } elseif (!in_array($datos['estado'], ['pendiente', 'enprogreso', 'completada', 'verificada'])) {
-            $errores[] = 'El estado debe ser pendiente, enprogreso, completada o verificada';
         }
 
         return $errores;
@@ -635,34 +649,6 @@ class AsignacionLimpieza
                 'verificadas' => 0,
                 'hoy' => 0
             ];
-        }
-    }
-
-    /**
-     * Obtiene asignaciones por estado
-     * 
-     * @param string $estado Estado de las asignaciones a obtener
-     * @return array Lista de asignaciones con el estado especificado
-     */
-    public function getAsignacionesPorEstado($estado)
-    {
-        try {
-            $query = "SELECT a.*, CONCAT(u.nombre, ' ', u.apellidop) as nombre_usuario,
-                     h.numero as numero_habitacion 
-                     FROM {$this->tabla} a
-                     LEFT JOIN usuarios u ON a.idusuario = u.idusuario
-                     LEFT JOIN habitaciones h ON a.idhabitacion = h.id_habitacion
-                     WHERE a.estado = :estado
-                     ORDER BY a.fecha, a.hora";
-
-            $stmt = $this->conexion->prepare($query);
-            $stmt->bindParam(':estado', $estado, PDO::PARAM_STR);
-            $stmt->execute();
-            return $stmt->fetchAll(PDO::FETCH_ASSOC);
-        } catch (PDOException $e) {
-            error_log('[' . static::class . '] ' . $e->getMessage());
-            $this->lastError = 'Ocurrió un error inesperado. Intente nuevamente.';
-            return [];
         }
     }
 }

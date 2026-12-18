@@ -59,6 +59,41 @@ class AsignacionLimpiezaController
     }
 
     /**
+     * Botones de cambio de estado que el servidor aceptaría para este cargo. Limpieza solo
+     * avanza sus propias asignaciones; el Administrador opera sobre cualquiera.
+     *
+     * @return array<int,array{estado:string,label:string,icono:string,clase:string,titulo:string}>
+     */
+    public static function accionesEstado(string $estado, string $cargo, bool $esDueno): array
+    {
+        if ($cargo === 'Limpieza' && !$esDueno) {
+            return [];
+        }
+
+        $botones = [
+            'enprogreso' => ['label' => 'Iniciar', 'icono' => 'fa-sync-alt', 'clase' => 'primary', 'titulo' => 'Marcar en progreso'],
+            'completada' => ['label' => 'Completar', 'icono' => 'fa-check', 'clase' => 'success', 'titulo' => 'Marcar como completada'],
+            'verificada' => ['label' => 'Verificar', 'icono' => 'fa-clipboard-check', 'clase' => 'secondary', 'titulo' => 'Verificar limpieza'],
+        ];
+
+        $acciones = [];
+        foreach (AsignacionLimpieza::TRANSICIONES[$estado] ?? [] as $destino) {
+            if (AsignacionLimpieza::transicionPermitida($estado, $destino, $cargo) && isset($botones[$destino])) {
+                $acciones[] = ['estado' => $destino] + $botones[$destino];
+            }
+        }
+        return $acciones;
+    }
+
+    /**
+     * Crear y editar asignaciones es de Administrador y Recepcionista; Limpieza solo avanza las suyas.
+     */
+    public static function puedeGestionar(string $cargo): bool
+    {
+        return in_array($cargo, ['Administrador', 'Recepcionista'], true);
+    }
+
+    /**
      * Muestra la lista de asignaciones de limpieza
      * 
      * @return array Lista de asignaciones de limpieza
@@ -103,17 +138,6 @@ class AsignacionLimpiezaController
     }
 
     /**
-     * Obtiene las habitaciones para el formulario de edición
-     * 
-     * @param int $id_asignacion ID de la asignación a editar
-     * @return array Lista de habitaciones
-     */
-    public function getHabitacionesParaEdicion($id_asignacion)
-    {
-        return $this->modelo->getHabitaciones($id_asignacion);
-    }
-
-    /**
      * Obtiene todos los usuarios de limpieza
      * 
      * @return array Lista de usuarios de limpieza
@@ -138,27 +162,24 @@ class AsignacionLimpiezaController
             ];
         }
 
+        if (!self::puedeGestionar((string)($_SESSION['usuario_cargo'] ?? ''))) {
+            return [
+                'success' => false,
+                'message' => 'No tiene permisos para gestionar asignaciones de limpieza'
+            ];
+        }
+
         // Preparar datos
         $datos = [
             'idusuario' => isset($_POST['idusuario']) ? (int)$_POST['idusuario'] : 0,
             'idhabitacion' => isset($_POST['idhabitacion']) ? (int)$_POST['idhabitacion'] : 0,
             'fecha' => isset($_POST['fecha']) ? trim($_POST['fecha']) : '',
             'hora' => isset($_POST['hora']) ? trim($_POST['hora']) : '',
-            'estado' => isset($_POST['estado']) ? trim($_POST['estado']) : 'pendiente',
             'observaciones' => isset($_POST['observaciones']) ? trim($_POST['observaciones']) : null
         ];
 
         // Sanitizar datos
         $datos = $this->modelo->sanitizarDatos($datos);
-
-        // Validar datos
-        $errores = $this->modelo->validarDatos($datos);
-        if (!empty($errores)) {
-            return [
-                'success' => false,
-                'message' => $errores[0]
-            ];
-        }
 
         // Crear asignación
         if ($this->modelo->crear($datos)) {
@@ -192,6 +213,13 @@ class AsignacionLimpiezaController
             ];
         }
 
+        if (!self::puedeGestionar((string)($_SESSION['usuario_cargo'] ?? ''))) {
+            return [
+                'success' => false,
+                'message' => 'No tiene permisos para gestionar asignaciones de limpieza'
+            ];
+        }
+
         // Obtener ID de la asignación
         $id = isset($_POST['idasignacion']) ? (int)$_POST['idasignacion'] : 0;
         if (!$id) {
@@ -216,21 +244,11 @@ class AsignacionLimpiezaController
             'idhabitacion' => isset($_POST['idhabitacion']) ? (int)$_POST['idhabitacion'] : $asignacion['idhabitacion'],
             'fecha' => isset($_POST['fecha']) ? trim($_POST['fecha']) : $asignacion['fecha'],
             'hora' => isset($_POST['hora']) ? trim($_POST['hora']) : $asignacion['hora'],
-            'estado' => isset($_POST['estado']) ? trim($_POST['estado']) : $asignacion['estado'],
             'observaciones' => isset($_POST['observaciones']) ? trim($_POST['observaciones']) : $asignacion['observaciones']
         ];
 
         // Sanitizar datos
         $datos = $this->modelo->sanitizarDatos($datos);
-
-        // Validar datos
-        $errores = $this->modelo->validarDatos($datos);
-        if (!empty($errores)) {
-            return [
-                'success' => false,
-                'message' => $errores[0]
-            ];
-        }
 
         // Actualizar asignación
         if ($this->modelo->actualizar($id, $datos)) {
@@ -282,21 +300,10 @@ class AsignacionLimpiezaController
             ];
         }
 
-        // Un usuario de Limpieza solo opera sus propias asignaciones y no puede verificarlas
-        require_once __DIR__ . '/../../services/AuthorizationService.php';
         $idSesion = (int)($_SESSION['usuario_id'] ?? 0);
-        if (!(new AuthorizationService())->esAdministrador($idSesion)) {
-            $asignacion = $this->modelo->getById($id);
-            if (!$asignacion || (int)$asignacion['idusuario'] !== $idSesion) {
-                return ['success' => false, 'message' => 'Solo puede modificar sus propias asignaciones'];
-            }
-            if ($estado === 'verificada') {
-                return ['success' => false, 'message' => 'Solo un administrador puede verificar una limpieza'];
-            }
-        }
+        $cargo = (string)($_SESSION['usuario_cargo'] ?? '');
 
-        // Actualizar estado
-        if ($this->modelo->actualizarEstado($id, $estado)) {
+        if ($this->modelo->actualizarEstado($id, $estado, $idSesion, $cargo)) {
             // Texto para mensaje
             $mensajes = [
                 'pendiente' => 'pendiente',
@@ -313,45 +320,7 @@ class AsignacionLimpiezaController
         } else {
             return [
                 'success' => false,
-                'message' => 'Error al cambiar el estado de la asignación: ' . $this->modelo->getLastError()
-            ];
-        }
-    }
-
-    /**
-     * Elimina una asignación de limpieza vía AJAX
-     * 
-     * @return array Respuesta JSON con el resultado de la operación
-     */
-    public function eliminarAjax()
-    {
-        // Verificar método de solicitud
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            return [
-                'success' => false,
-                'message' => 'Método no permitido'
-            ];
-        }
-
-        // Obtener ID
-        $id = isset($_POST['id']) ? (int)$_POST['id'] : 0;
-        if (!$id) {
-            return [
-                'success' => false,
-                'message' => 'ID de asignación no válido'
-            ];
-        }
-
-        // Eliminar asignación
-        if ($this->modelo->eliminar($id)) {
-            return [
-                'success' => true,
-                'message' => 'Asignación de limpieza eliminada correctamente'
-            ];
-        } else {
-            return [
-                'success' => false,
-                'message' => 'Error al eliminar la asignación de limpieza: ' . $this->modelo->getLastError()
+                'message' => $this->modelo->getLastError()
             ];
         }
     }

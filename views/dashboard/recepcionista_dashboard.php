@@ -2,6 +2,8 @@
 require_once __DIR__ . '/../../controllers/habitaciones/HabitacionController.php';
 require_once __DIR__ . '/../../controllers/banos/BanoController.php';
 require_once __DIR__ . '/../../controllers/limpieza/AsignacionLimpiezaController.php';
+$cargoSesion = (string)($_SESSION['usuario_cargo'] ?? '');
+$idSesion = (int)($_SESSION['usuario_id'] ?? 0);
 ?>
 <!-- Indicadores clave para Recepcionista -->
 <div class="row">
@@ -197,16 +199,12 @@ require_once __DIR__ . '/../../controllers/limpieza/AsignacionLimpiezaController
                                                     class="btn btn-touch btn-info btn-sm" data-toggle="tooltip" title="Ver detalles" aria-label="Ver detalles">
                                                     <i class="fas fa-eye"></i>
                                                 </a>
-                                                <?php if ($estado == 'completada'): ?>
-                                                    <button type="button" class="btn btn-touch btn-secondary btn-sm cambiar-estado-asignacion"
-                                                        data-id="<?= $asignacion['idasignacion']; ?>"
-                                                        data-estado="verificada"
-                                                        data-toggle="tooltip"
-                                                        title="Verificar limpieza"
-                                                        aria-label="Verificar limpieza">
-                                                        <i class="fas fa-clipboard-check"></i>
-                                                    </button>
-                                                <?php endif; ?>
+                                                <?php
+                                                $acciones = AsignacionLimpiezaController::accionesEstado($estado, $cargoSesion, (int) $asignacion['idusuario'] === $idSesion);
+                                                $variante = 'fila';
+                                                $claseJs = 'cambiar-estado-asignacion';
+                                                include __DIR__ . '/../limpieza/partials/acciones-estado.php';
+                                                ?>
                                             </div>
                                         </td>
                                     </tr>

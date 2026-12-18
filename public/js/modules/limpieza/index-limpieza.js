@@ -2,7 +2,7 @@
  * Script para la gestión de asignaciones de limpieza
  * 
  * Este archivo contiene funciones para manejar operaciones AJAX
- * relacionadas con las asignaciones de limpieza (crear, editar, cambiar estado, eliminar)
+ * relacionadas con las asignaciones de limpieza (crear, editar, cambiar estado)
  */
 
 $(document).ready(function () {
@@ -71,7 +71,6 @@ $(document).ready(function () {
                     // Configurar para creación
                     $('#asignacionAction').val('create');
                     $('#idasignacion').val('');
-                    $('#estado').val('pendiente');
 
                     // Limpiar otra vez y actualizar el select de habitaciones (por seguridad)
                     $('#idhabitacion').empty().append('<option value="">Seleccione una habitación</option>');
@@ -116,14 +115,7 @@ $(document).ready(function () {
         const habitacion = $(this).data('habitacion');
         const fecha = $(this).data('fecha');
         const hora = $(this).data('hora');
-        const estado = $(this).data('estado');
         const observaciones = $(this).data('observaciones') || '';
-
-        // Si el estado es "verificada", mostrar un mensaje y no permitir la edición
-        if (estado === 'verificada') {
-            showToast('No se puede editar una asignación que ya ha sido verificada', 'warning');
-            return;
-        }
 
         // Limpiar completamente el formulario y los selects antes de cargar nuevos datos
         $('#formAsignacion')[0].reset();
@@ -148,7 +140,6 @@ $(document).ready(function () {
                     $('#idasignacion').val(id);
                     $('#fecha').val(fecha);
                     $('#hora').val(hora);
-                    $('#estado').val(estado);
                     $('#observaciones').val(observaciones);
 
                     // Limpiar y actualizar el select de habitaciones
@@ -191,9 +182,25 @@ $(document).ready(function () {
         });
     });
 
+    // Marca los campos obligatorios vacíos como inválidos
+    function validarFormulario() {
+        let esValido = true;
+        ['#idhabitacion', '#idusuario', '#fecha', '#hora'].forEach(function (selector) {
+            const vacio = !$(selector).val();
+            $(selector).toggleClass('is-invalid', vacio);
+            if (vacio) esValido = false;
+        });
+        return esValido;
+    }
+
     // Procesar formulario
     $('#formAsignacion').on('submit', function (e) {
         e.preventDefault();
+
+        if (!validarFormulario()) {
+            showToast('Por favor complete todos los campos obligatorios', 'error');
+            return;
+        }
 
         const action = $('#asignacionAction').val();
         const formData = $(this).serialize();
@@ -240,10 +247,9 @@ $(document).ready(function () {
     });
 
     // Manejar cambio de estado
-    $('.cambiar-estado').on('click', function () {
+    $(document).on('click', '.cambiar-estado', function () {
         const id = $(this).data('id');
         const estado = $(this).data('estado');
-        const boton = $(this);
 
         // Textos para diferentes estados
         const textos = {
@@ -274,39 +280,6 @@ $(document).ready(function () {
                         estado: estado,
                         csrf_token: CSRF_TOKEN
                     },
-                    function (response) {
-                        if (response.success) {
-                            // Recargar la página para mostrar el mensaje con mensajes.php
-                            location.reload();
-                        } else {
-                            showToast(response.message, 'error');
-                        }
-                    }
-                );
-            }
-        });
-    });
-
-    // Manejar eliminación de asignación
-    $('.btn-eliminar').on('click', function () {
-        const id = $(this).data('id');
-
-        Swal.fire({
-            title: '¿Eliminar esta asignación?',
-            text: 'Esta acción no se puede deshacer.',
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: themeColor('danger'),
-            cancelButtonColor: themeColor('secondary'),
-            confirmButtonText: 'Sí, eliminar',
-            cancelButtonText: 'Cancelar'
-        }).then((result) => {
-            if (result.isConfirmed) {
-                mostrarCarga('Eliminando...', 'Eliminando la asignación');
-                ajaxRequest(
-                    `${BASE_URL}controllers/limpieza/eliminar_asignacion_ajax.php`,
-                    'POST',
-                    { id: id },
                     function (response) {
                         if (response.success) {
                             // Recargar la página para mostrar el mensaje con mensajes.php
@@ -389,70 +362,5 @@ $(document).ready(function () {
             refreshSelect2('#idhabitacion');
             refreshSelect2('#idusuario');
         }
-    });
-
-    // Manejar eventos para las asignaciones de hoy
-    $('.btn-hoy').on('click', function () {
-        // Filtrar la tabla para mostrar solo asignaciones de hoy
-        const hoy = new Date().toISOString().split('T')[0];
-        const tabla = $('#tablaAsignaciones').DataTable();
-        tabla.columns(3).search(hoy).draw(); // Columna 3 es la fecha
-    });
-
-    // Manejar eventos para filtrar por estado
-    $('.btn-filtro-estado').on('click', function () {
-        const estado = $(this).data('estado');
-        const tabla = $('#tablaAsignaciones').DataTable();
-        tabla.columns(5).search(estado).draw(); // Columna 5 es el estado
-    });
-
-    // Mostrar todas las asignaciones
-    $('.btn-mostrar-todas').on('click', function () {
-        const tabla = $('#tablaAsignaciones').DataTable();
-        tabla.columns().search('').draw();
-    });
-
-    // Validar formulario
-    $('#formAsignacion').on('submit', function (e) {
-        let isValid = true;
-
-        // Validar habitación
-        if (!$('#idhabitacion').val()) {
-            $('#idhabitacion').addClass('is-invalid');
-            isValid = false;
-        } else {
-            $('#idhabitacion').removeClass('is-invalid');
-        }
-
-        // Validar usuario
-        if (!$('#idusuario').val()) {
-            $('#idusuario').addClass('is-invalid');
-            isValid = false;
-        } else {
-            $('#idusuario').removeClass('is-invalid');
-        }
-
-        // Validar fecha
-        if (!$('#fecha').val()) {
-            $('#fecha').addClass('is-invalid');
-            isValid = false;
-        } else {
-            $('#fecha').removeClass('is-invalid');
-        }
-
-        // Validar hora
-        if (!$('#hora').val()) {
-            $('#hora').addClass('is-invalid');
-            isValid = false;
-        } else {
-            $('#hora').removeClass('is-invalid');
-        }
-
-        if (!isValid) {
-            e.preventDefault();
-            showToast('Por favor complete todos los campos obligatorios', 'error');
-        }
-
-        return isValid;
     });
 });

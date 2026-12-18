@@ -1,4 +1,8 @@
-<?php require_once __DIR__ . '/../../controllers/limpieza/AsignacionLimpiezaController.php'; ?>
+<?php
+require_once __DIR__ . '/../../controllers/limpieza/AsignacionLimpiezaController.php';
+$cargoSesion = (string)($_SESSION['usuario_cargo'] ?? '');
+$idSesion = (int)($_SESSION['usuario_id'] ?? 0);
+?>
 <!-- Dashboard visual de habitaciones pendientes -->
 
 <!-- Indicadores clave para Personal de Limpieza -->
@@ -137,19 +141,11 @@
                                     </div>
                                     <div class="card-footer p-0">
                                         <div class="btn-group d-flex">
-                                            <?php if ($estado == 'pendiente'): ?>
-                                                <button type="button" class="btn btn-info btn-sm btn-block cambiar-estado rounded-0"
-                                                    data-id="<?= $asignacion['idasignacion']; ?>"
-                                                    data-estado="enprogreso">
-                                                    <i class="fas fa-play mr-1"></i> Iniciar
-                                                </button>
-                                            <?php elseif ($estado == 'enprogreso'): ?>
-                                                <button type="button" class="btn btn-success btn-sm btn-block cambiar-estado rounded-0"
-                                                    data-id="<?= $asignacion['idasignacion']; ?>"
-                                                    data-estado="completada">
-                                                    <i class="fas fa-check mr-1"></i> Completar
-                                                </button>
-                                            <?php endif; ?>
+                                            <?php
+                                            $acciones = AsignacionLimpiezaController::accionesEstado($estado, $cargoSesion, (int) $asignacion['idusuario'] === $idSesion);
+                                            $variante = 'tarjeta';
+                                            include __DIR__ . '/../limpieza/partials/acciones-estado.php';
+                                            ?>
                                         </div>
                                     </div>
                                 </div>

@@ -22,6 +22,9 @@ $asignaciones = $controller->index();
 $habitaciones = $controller->getHabitaciones();
 $usuarios = $controller->getUsuariosLimpieza();
 $estadisticas = $controller->getEstadisticas();
+$cargoSesion = (string)($_SESSION['usuario_cargo'] ?? '');
+$idSesion = (int)$idusuario;
+$puedeGestionar = AsignacionLimpiezaController::puedeGestionar($cargoSesion);
 ?>
 
 <!-- Content Header (Page header) -->
@@ -126,9 +129,11 @@ $estadisticas = $controller->getEstadisticas();
                     <div class="card-header card-outline card-primary">
                         <h3 class="card-title">Listado de Asignaciones de Limpieza</h3>
                         <div class="card-tools">
-                            <button type="button" class="btn btn-primary btn-sm" id="btnNuevaAsignacion">
-                                <i class="fas fa-plus"></i> Nueva Asignación
-                            </button>
+                            <?php if ($puedeGestionar): ?>
+                                <button type="button" class="btn btn-primary btn-sm" id="btnNuevaAsignacion">
+                                    <i class="fas fa-plus"></i> Nueva Asignación
+                                </button>
+                            <?php endif; ?>
                             <button type="button" class="btn btn-tool" data-card-widget="collapse">
                                 <i class="fas fa-minus"></i>
                             </button>
@@ -169,52 +174,27 @@ $estadisticas = $controller->getEstadisticas();
                                             </td>
                                             <td class="text-center">
                                                 <div class="btn-group">
-                                                    <?php if ($asignacion['estado'] !== 'verificada'): ?>
+                                                    <?php if ($puedeGestionar && $asignacion['estado'] !== 'verificada'): ?>
                                                         <button type="button" class="btn btn-touch btn-warning btn-sm btn-editar"
                                                             data-id="<?= $asignacion['idasignacion']; ?>"
                                                             data-usuario="<?= $asignacion['idusuario']; ?>"
                                                             data-habitacion="<?= $asignacion['idhabitacion']; ?>"
                                                             data-fecha="<?= $asignacion['fecha']; ?>"
                                                             data-hora="<?= $asignacion['hora']; ?>"
-                                                            data-estado="<?= $asignacion['estado']; ?>"
                                                             data-observaciones="<?= htmlspecialchars($asignacion['observaciones'] ?? ''); ?>">
                                                             <i class="fas fa-edit"></i>
                                                         </button>
-                                                    <?php else: ?>
+                                                    <?php elseif ($puedeGestionar): ?>
                                                         <button type="button" class="btn btn-touch btn-warning btn-sm" disabled title="Las asignaciones verificadas no se pueden editar">
                                                             <i class="fas fa-edit"></i>
                                                         </button>
                                                     <?php endif; ?>
 
-                                                    <?php if ($estado == 'pendiente'): ?>
-                                                        <button type="button" class="btn btn-touch btn-primary btn-sm cambiar-estado"
-                                                            data-id="<?= $asignacion['idasignacion']; ?>"
-                                                            data-estado="enprogreso"
-                                                            data-toggle="tooltip"
-                                                            title="Marcar en progreso">
-                                                            <i class="fas fa-sync-alt"></i>
-                                                        </button>
-                                                    <?php endif; ?>
-
-                                                    <?php if ($estado == 'enprogreso'): ?>
-                                                        <button type="button" class="btn btn-touch btn-success btn-sm cambiar-estado"
-                                                            data-id="<?= $asignacion['idasignacion']; ?>"
-                                                            data-estado="completada"
-                                                            data-toggle="tooltip"
-                                                            title="Marcar como completada">
-                                                            <i class="fas fa-check"></i>
-                                                        </button>
-                                                    <?php endif; ?>
-
-                                                    <?php if ($estado == 'completada'): ?>
-                                                        <button type="button" class="btn btn-touch btn-secondary btn-sm cambiar-estado"
-                                                            data-id="<?= $asignacion['idasignacion']; ?>"
-                                                            data-estado="verificada"
-                                                            data-toggle="tooltip"
-                                                            title="Verificar limpieza">
-                                                            <i class="fas fa-clipboard-check"></i>
-                                                        </button>
-                                                    <?php endif; ?>
+                                                    <?php
+                                                    $acciones = AsignacionLimpiezaController::accionesEstado($estado, $cargoSesion, (int) $asignacion['idusuario'] === $idSesion);
+                                                    $variante = 'fila';
+                                                    include __DIR__ . '/partials/acciones-estado.php';
+                                                    ?>
                                                 </div>
                                             </td>
                                         </tr>
@@ -283,16 +263,6 @@ $estadisticas = $controller->getEstadisticas();
                     <div class="form-group">
                         <label for="hora">Hora <span class="text-danger">*</span></label>
                         <input type="time" class="form-control" id="hora" name="hora" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="estado">Estado <span class="text-danger">*</span></label>
-                        <select class="form-control select2" id="estado" name="estado" required>
-                            <option value="pendiente">Pendiente</option>
-                            <option value="enprogreso">En Progreso</option>
-                            <option value="completada">Completada</option>
-                            <option value="verificada">Verificada</option>
-                        </select>
                     </div>
 
                     <div class="form-group">

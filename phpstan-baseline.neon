@@ -535,6 +535,24 @@ parameters:
 			path: views/limpieza/index.php
 
 		-
+			message: '#^Variable \$acciones might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: views/limpieza/partials/acciones-estado.php
+
+		-
+			message: '#^Variable \$asignacion might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: views/limpieza/partials/acciones-estado.php
+
+		-
+			message: '#^Variable \$variante might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: views/limpieza/partials/acciones-estado.php
+
+		-
 			message: '#^Variable \$APP_NAME might not be defined\.$#'
 			identifier: variable.undefined
 			count: 3
