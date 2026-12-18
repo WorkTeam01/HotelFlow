@@ -134,7 +134,8 @@ class AuthController
             }
 
             if ($usuario) {
-                // Registrar intento exitoso (corta la racha de fallos)
+                // El éxito reinicia el conteo de fallos del identificador, pero no el de la IP
+                // (puede ser compartida por varios usuarios).
                 $this->intentoLogin->registrar($identifier, $ip, true);
 
                 // Iniciar sesión

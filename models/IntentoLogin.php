@@ -121,7 +121,12 @@ class IntentoLogin
     }
 
     /**
-     * Cuenta los fallos recientes de un identificador dentro de la ventana de tiempo
+     * Cuenta los fallos de un identificador posteriores a su último login exitoso
+     * dentro de la ventana de tiempo.
+     *
+     * El éxito reinicia la racha de forma lógica (la tabla es append-only): solo
+     * cuentan los fallos con id mayor al del último éxito de la ventana. Se compara
+     * por id y no por fecha porque dos intentos pueden compartir el mismo segundo.
      *
      * @param string $identificador
      * @return int
@@ -132,10 +137,19 @@ class IntentoLogin
             $sql = "SELECT COUNT(*) FROM {$this->tabla}
                     WHERE identificador = :identificador
                     AND exitoso = 0
-                    AND intento_en >= (NOW() - INTERVAL :minutos MINUTE)";
+                    AND intento_en >= (NOW() - INTERVAL :minutos MINUTE)
+                    AND id > COALESCE((
+                        SELECT MAX(id) FROM {$this->tabla}
+                        WHERE identificador = :identificador_exito
+                        AND exitoso = 1
+                        AND intento_en >= (NOW() - INTERVAL :minutos_exito MINUTE)
+                    ), 0)";
             $stmt = $this->conexion->prepare($sql);
-            $stmt->bindValue(':identificador', $this->normalizarIdentificador($identificador));
+            $identificadorNormalizado = $this->normalizarIdentificador($identificador);
+            $stmt->bindValue(':identificador', $identificadorNormalizado);
+            $stmt->bindValue(':identificador_exito', $identificadorNormalizado);
             $stmt->bindValue(':minutos', $this->ventanaMinutos, PDO::PARAM_INT);
+            $stmt->bindValue(':minutos_exito', $this->ventanaMinutos, PDO::PARAM_INT);
             $stmt->execute();
             return (int) $stmt->fetchColumn();
         } catch (PDOException $e) {
@@ -146,7 +160,8 @@ class IntentoLogin
     }
 
     /**
-     * Cuenta los fallos recientes de una IP dentro de la ventana de tiempo
+     * Cuenta los fallos recientes de una IP dentro de la ventana de tiempo.
+     * Un login exitoso no la reinicia: una IP puede ser compartida por varios usuarios.
      *
      * @param string $ip
      * @return int
