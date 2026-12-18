@@ -5,9 +5,40 @@ Todos los cambios notables de este proyecto se documentan en este archivo.
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/),
 y este proyecto usa [Versionado Semántico](https://semver.org/lang/es/) (sin prefijo `v`, ej. `1.0.0`).
 
+## [Unreleased]
+
+### Added
+
+- `AsignacionLimpieza::TRANSICIONES` y `TRANSICIONES_POR_CARGO`: matriz lineal de estados de limpieza (`pendiente→enprogreso→completada→verificada`). El Administrador hace los tres pasos, la Recepcionista verifica y Limpieza avanza solo sus propias asignaciones.
+- `AsignacionLimpiezaController::accionesEstado()` y `views/limpieza/partials/acciones-estado.php`: los botones de estado de la lista y de los dos dashboards ofrecen solo lo que el cargo puede hacer.
+- El botón «Iniciar Sesión» pasa a estado de carga al enviar: queda deshabilitado, con spinner y `aria-busy`, y se restaura al volver con «Atrás».
+
+### Changed
+
+- Cambiar el estado de una limpieza y liberar la habitación ocurre en una sola transacción; si la liberación falla se revierte también el estado. Antes la asignación quedaba `completada` y la habitación «por limpiar».
+- La habitación se libera solo al pasar a `completada`; verificar ya no la libera.
+- Crear y editar asignaciones es de Administrador y Recepcionista. El alta nace siempre `pendiente`, la edición no cambia el estado y el responsable debe ser un usuario de Limpieza activo.
+- Una asignación verificada ya no se edita.
+- Los `.info-box` de todo el sistema llevan el color solo en el icono y la caja es blanca (regla global en `public/css/core/styles.css`, sin tocar AdminLTE ni el marcado de las vistas). El azul de los iconos pasa de `#007bff` a `#0056b3` para llegar a 4,5:1 con el icono blanco, y las barras de progreso dentro de un info-box toman el tono del icono.
+- Dashboard de administración: el info-box de ocupación ya no muestra barra de progreso; el porcentaje queda como texto.
+- Login: fondo blanco, tarjeta con borde y sombra suaves y el logo dentro de la tarjeta, sin el título «Bienvenido». Campos de 46 px con estados de foco y error, botón principal en `--color-primary-dark` (con `#007bff` el contraste era 3,98:1) y animaciones desactivadas con `prefers-reduced-motion`. El resultado del intento sigue mostrándose como toast.
+
+### Fixed
+
+- Editar una asignación pendiente, en progreso o completada se rechazaba siempre porque la validación del controlador no excluía la propia asignación.
+- Un usuario de Limpieza podía verificar o reasignar asignaciones ajenas desde el modal de edición.
+- El botón de cambio de estado de limpieza no respondía desde la página 2 de la tabla.
+- Las dos validaciones del formulario de limpieza se ejecutaban por separado y la petición se enviaba aunque faltaran campos.
+- Login: el anillo de foco del campo quedaba cortado por el icono y el borde del icono seguía celeste; ahora el foco rodea todo el grupo y ambos comparten el mismo borde.
+- Login: un doble clic en «Iniciar Sesión» podía enviar el formulario dos veces.
+
+### Removed
+
+- Código sin uso de limpieza: `eliminarAjax()`, `AsignacionLimpieza::eliminar()`, `getAsignacionesPorEstado()`, `getHabitacionesParaEdicion()` y los filtros sin botones de `index-limpieza.js`.
+
 ## [1.9.3] - 2026-12-10
 
-Cierra una ruta de doble venta de habitaciones, endurece los dashboards y la entrega HTTP, hace que la verificación de consistencia falle de verdad unifica el cambio de estado de clientes, tarifas y tipos de habitación, y estrena la identidad visual de HotelFlow.
+Cierra una ruta de doble venta de habitaciones, endurece los dashboards y la entrega HTTP, hace que la verificación de consistencia falle de verdad, unifica el cambio de estado de clientes, tarifas y tipos de habitación, y estrena la identidad visual de HotelFlow.
 
 ### Added
 
@@ -17,7 +48,7 @@ Cierra una ruta de doble venta de habitaciones, endurece los dashboards y la ent
 - `php tests/preparar-bd.php --seed` y `tests/verificar-consistencia.php`: el CI carga `seed.sql` sobre la base de pruebas y exige cero divergencias en los cuatro libros mayores.
 - `public/js/core/estado-activo.js`: flujo único de activación y desactivación (clase `.cambiar-estado-activo` con `data-id`, `data-estado`, `data-nombre`, `data-endpoint`, `data-entidad` y `data-aviso-*`).
 - Página 404 con la marca (`views/errors/error.php`): `.htaccess` reescribe a ella cualquier ruta inexistente que no sea un recurso estático, con el código HTTP 404 real.
-- Identidad visual nueva: logo «H en ola» en `public/img/brand/` (`logo-apilado.svg` en el login, `app-icon.svg` en la barra lateral, `simbolo.svg` en el pie y en la barra superior en móvil, `logo-readme.svg` (el horizontal sobre fondo blanco, legible en temas oscuros) en el README y `logo-horizontal.svg` en la tarjeta de registro, `logo-readme.svg` en el README (fondo blanco propio para temas oscuros), `logo-recibo.png` monocromo en los tres recibos PDF, `favicon.svg`/`.ico`, `apple-touch-icon.png`, `icon-192/512.png`, `maskable-512.png` y `site.webmanifest`). `views/layouts/favicons.php` declara los íconos y lo incluyen `header.php` y `login.php`.
+- Identidad visual nueva: logo «H en ola» en `public/img/brand/` (`logo-apilado.svg` en el login, `app-icon.svg` en la barra lateral, `simbolo.svg` en el pie y en la barra superior en móvil, `logo-readme.svg` (el horizontal sobre fondo blanco, legible en temas oscuros) en el README, `logo-horizontal.svg` en la tarjeta de registro, `logo-recibo.png` monocromo en los tres recibos PDF, `favicon.svg`/`.ico`, `apple-touch-icon.png`, `icon-192/512.png`, `maskable-512.png` y `site.webmanifest`). `views/layouts/favicons.php` declara los íconos y lo incluyen `header.php` y `login.php`.
 - Cabeceras `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff` y `Referrer-Policy: same-origin` en `.htaccess`.
 
 ### Changed
