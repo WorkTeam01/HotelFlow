@@ -1,6 +1,8 @@
 <!-- Dashboard Principal del Administrador - Actualizado según requerimientos -->
 
 <?php
+require_once __DIR__ . '/../../controllers/habitaciones/HabitacionController.php';
+
 $dashboard_data = [
     'habEstadisticas' => [
         'total' => $stats['habitaciones']['ocupacion']['total'] ?? 0,
@@ -24,6 +26,7 @@ $dashboard_data = [
     ],
     'habitaciones' => $stats['lista_habitaciones'] ?? [],
     'habitacionesPorPiso' => $stats['habitaciones_por_piso'] ?? [],
+    'estadosHabitacion' => HabitacionController::estadosHabitacion(),
 ];
 ?>
 <div id="dashboard-admin-root" data-module="dashboard-admin" data-dashboard="<?= htmlspecialchars(json_encode($dashboard_data), ENT_QUOTES) ?>"></div>
@@ -417,7 +420,7 @@ $dashboard_data = [
                         </div>
                     </div>
                     <div class="col-12 col-sm-6 col-md-3 mb-2">
-                        <div class="info-box bg-primary">
+                        <div class="info-box bg-secondary">
                             <span class="info-box-icon"><i class="fas fa-broom"></i></span>
                             <div class="info-box-content">
                                 <span class="info-box-text">Limpieza</span>
@@ -438,7 +441,7 @@ $dashboard_data = [
                             <button type="button" class="btn btn-success" data-filter="disponible" aria-pressed="false">Disponibles (<span id="contador-disponibles"><?= $stats['habitaciones']['por_estado']['disponible'] ?? 0 ?></span>)</button>
                             <button type="button" class="btn btn-warning" data-filter="ocupada" aria-pressed="false">Ocupadas (<span id="contador-ocupadas"><?= $stats['habitaciones']['por_estado']['ocupada'] ?? 0 ?></span>)</button>
                             <button type="button" class="btn btn-danger" data-filter="mantenimiento" aria-pressed="false">Mantenimiento (<span id="contador-mantenimiento"><?= $stats['habitaciones']['por_estado']['mantenimiento'] ?? 0 ?></span>)</button>
-                            <button type="button" class="btn btn-primary" data-filter="limpieza" aria-pressed="false">Limpieza (<span id="contador-limpieza"><?= $stats['habitaciones']['por_estado']['limpieza'] ?? 0 ?></span>)</button>
+                            <button type="button" class="btn btn-secondary" data-filter="limpieza" aria-pressed="false">Limpieza (<span id="contador-limpieza"><?= $stats['habitaciones']['por_estado']['limpieza'] ?? 0 ?></span>)</button>
                         </div>
                     </div>
 

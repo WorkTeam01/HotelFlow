@@ -382,7 +382,7 @@ class Dashboard
             // Lista de baños disponibles
             $stmt = $this->conexion->prepare("
                 SELECT idbano, nombre as numero, ubicacion as tipo, 
-                       'Estándar' as precio, estado
+                       precio, estado
                 FROM bano 
                 WHERE estado = 'disponible'
                 AND NOT EXISTS (SELECT 1 FROM servicio_bano sb WHERE sb.idbano = bano.idbano AND sb.estado = 'iniciado')

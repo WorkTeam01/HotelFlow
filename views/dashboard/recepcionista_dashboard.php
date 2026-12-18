@@ -116,7 +116,7 @@ $idSesion = (int)($_SESSION['usuario_id'] ?? 0);
                                             <?= htmlspecialchars($bano['tipo'] ?? $bano['ubicacion'] ?? 'No especificada') ?>
                                         </p>
                                         <p class="card-text text-primary font-weight-bold mb-0">
-                                            <?= $bano['precio'] ?? '10.00' ?> Bs.
+                                            Bs. <?= htmlspecialchars(number_format((float)($bano['precio'] ?? 0), 2)) ?>
                                         </p>
                                     </div>
                                     <div class="card-footer p-0">
@@ -251,10 +251,9 @@ $idSesion = (int)($_SESSION['usuario_id'] ?? 0);
                     <h5 class="mb-0">Estado de las habitaciones</h5>
                     <div class="btn-group">
                         <button type="button" class="btn btn-outline-primary filtro-habitacion active" data-estado="todos" aria-pressed="true">Todos</button>
-                        <button type="button" class="btn btn-outline-success filtro-habitacion" data-estado="disponible" aria-pressed="false">Disponible</button>
-                        <button type="button" class="btn btn-outline-warning filtro-habitacion" data-estado="limpieza" aria-pressed="false">Limpieza</button>
-                        <button type="button" class="btn btn-outline-danger filtro-habitacion" data-estado="ocupada" aria-pressed="false">Ocupada</button>
-                        <button type="button" class="btn btn-outline-secondary filtro-habitacion" data-estado="mantenimiento" aria-pressed="false">Mantenimiento</button>
+                        <?php foreach (HabitacionController::estadosHabitacion() as $clave => $ui_filtro): ?>
+                            <button type="button" class="btn btn-outline-<?= htmlspecialchars($ui_filtro['clase'] ?? '') ?> filtro-habitacion" data-estado="<?= htmlspecialchars($clave) ?>" aria-pressed="false"><?= htmlspecialchars($ui_filtro['label'] ?? '') ?></button>
+                        <?php endforeach; ?>
                     </div>
                 </div>
 

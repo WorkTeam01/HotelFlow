@@ -12,9 +12,6 @@ let metricaActual = 'servicios_equipajes';
 const dashboardData = JSON.parse(document.getElementById('dashboard-admin-root').dataset.dashboard);
 
 $(document).ready(function () {
-    // Al final de la función
-    initializeHabitacionTooltips();
-
     // Gráfico de Actividad Reciente
     inicializarGraficoActividad();
 
@@ -23,6 +20,8 @@ $(document).ready(function () {
 
     // Renderizar mapa de habitaciones
     renderizarMapaHabitaciones();
+
+    initializeHabitacionTooltips();
 
     // Filtrado de habitaciones en el mapa
     initializarFiltroHabitaciones();
@@ -380,30 +379,10 @@ function renderizarMapaHabitaciones() {
 
         // Agregar habitaciones a este piso
         pisoData.habitaciones.forEach(habitacion => {
-            // Determinar clase e icono según estado
-            let clase, icono;
-
-            switch (habitacion.estado) {
-                case 'disponible':
-                    clase = 'success';
-                    icono = 'check-circle';
-                    break;
-                case 'ocupada':
-                    clase = 'warning';
-                    icono = 'user';
-                    break;
-                case 'limpieza':
-                    clase = 'primary';
-                    icono = 'broom';
-                    break;
-                case 'mantenimiento':
-                    clase = 'danger';
-                    icono = 'tools';
-                    break;
-                default:
-                    clase = 'secondary';
-                    icono = 'question';
-            }
+            // Presentación del estado: mapa servido por HabitacionController::estadosHabitacion()
+            const ui = dashboardData.estadosHabitacion[habitacion.estado] || { label: capitalizeFirstLetter(habitacion.estado), clase: 'secondary', icono: 'question-circle' };
+            const clase = ui.clase;
+            const icono = ui.icono;
 
             // Crear elemento de habitación
             const habElement = $(`
@@ -411,7 +390,7 @@ function renderizarMapaHabitaciones() {
                     <a href="${BASE_URL}views/habitaciones/show.php?id=${encodeURIComponent(habitacion.id_habitacion)}"
                        class="btn btn-${clase} position-relative" 
                        style="width: 70px; height: 70px;"
-                       data-toggle="tooltip" title="${escapeHtml(capitalizeFirstLetter(habitacion.estado))} - ${escapeHtml(habitacion.tipo_habitacion)}">
+                       data-toggle="tooltip" title="${escapeHtml(ui.label)} - ${escapeHtml(habitacion.tipo_habitacion)}">
                         <i class="fas fa-${icono} position-absolute" 
                            style="top: 15px; left: 50%; transform: translateX(-50%); font-size: 1.2rem;"></i>
                         <span class="position-absolute" 
@@ -535,50 +514,4 @@ function initializeHabitacionTooltips() {
 function capitalizeFirstLetter(string) {
     if (!string) return '';
     return string.charAt(0).toUpperCase() + string.slice(1);
-}
-
-/**
- * Formatea una moneda
- */
-function formatCurrency(amount) {
-    return '$' + parseFloat(amount).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,');
-}
-
-/**
- * Actualiza los contadores de habitaciones
- */
-function actualizarContadores() {
-    // Calcular conteos
-    let total = 0;
-    let disponibles = 0;
-    let ocupadas = 0;
-    let mantenimiento = 0;
-    let limpieza = 0;
-
-    $('.habitacion-item').each(function () {
-        total++;
-        const estado = $(this).data('estado');
-
-        switch (estado) {
-            case 'disponible':
-                disponibles++;
-                break;
-            case 'ocupada':
-                ocupadas++;
-                break;
-            case 'mantenimiento':
-                mantenimiento++;
-                break;
-            case 'limpieza':
-                limpieza++;
-                break;
-        }
-    });
-
-    // Actualizar textos
-    $('#contador-total').text(total);
-    $('#contador-disponibles').text(disponibles);
-    $('#contador-ocupadas').text(ocupadas);
-    $('#contador-mantenimiento').text(mantenimiento);
-    $('#contador-limpieza').text(limpieza);
 }
