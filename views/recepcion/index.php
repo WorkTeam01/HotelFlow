@@ -22,6 +22,7 @@ if (isset($_GET['redirect']) && $_GET['redirect'] === 'historial') {
 $skip_select2 = false;
 $skip_chartjs = true;
 $skip_datatables = false;
+$page_title = 'Recepción';
 include_once '../layouts/header.php';
 
 $controller = new RecepcionController();

@@ -15,6 +15,7 @@ requireModuloVista('habitaciones');
 $skip_chartjs = true;
 $module_styles = ['habitaciones/habitaciones'];
 $module_scripts = ['habitaciones/cambiar-estado-habitaciones', 'habitaciones/index-habitaciones'];
+$page_title = 'Habitaciones';
 include_once '../layouts/header.php';
 
 $controller = new HabitacionController();

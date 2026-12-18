@@ -48,6 +48,7 @@ $skip_select2 = true;
 $skip_chartjs = true;
 $module_styles = ['compras/compras'];
 $module_scripts = ['compras/cambiar-estado-compras'];
+$page_title = 'Detalle de compra';
 include_once '../layouts/header.php';
 ?>
 

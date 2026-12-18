@@ -43,6 +43,7 @@ $historial_limpieza = $controller->getHistorialLimpieza($id);
 $skip_select2 = true;
 $skip_chartjs = true;
 $module_scripts = ['habitaciones/cambiar-estado-habitaciones'];
+$page_title = 'Detalle de habitación';
 include_once '../layouts/header.php';
 
 // Presentación de estado (fuente única: HabitacionController::estadoHabitacion)

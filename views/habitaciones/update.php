@@ -41,6 +41,7 @@ $pisos = $datos['pisos'];
 // Incluir el encabezado después de verificar permisos
 $skip_chartjs = true;
 $module_scripts = ['habitaciones/update-habitaciones'];
+$page_title = 'Editar habitación';
 include_once '../layouts/header.php';
 
 $estado_ui = HabitacionController::estadoHabitacion($habitacion['estado']);

@@ -50,6 +50,7 @@ $module_styles = ['almacenamiento-equipaje/almacenamiento-equipaje'];
 $module_scripts = ['almacenamiento-equipaje/update-equipaje'];
 $skip_chartjs = true;
 
+$page_title = 'Editar equipaje';
 include_once '../layouts/header.php';
 ?>
 

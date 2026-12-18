@@ -19,6 +19,7 @@ $module_scripts = ['servicios-bano/create-servicios-bano'];
 
 // Incluir el encabezado
 $skip_chartjs = true;
+$page_title = 'Nuevo servicio de baño';
 include_once '../layouts/header.php';
 
 // Instanciar el controlador

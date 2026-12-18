@@ -16,6 +16,7 @@ $module_styles = ['tipohabitacion/tipo-habitacion-styles'];
 
 // Incluir el encabezado
 $skip_chartjs = true;
+$page_title = 'Nuevo tipo de habitación';
 include_once '../layouts/header.php';
 ?>
 

@@ -15,6 +15,7 @@ requireModuloVista('clientes', '');
 $skip_select2 = true;
 $skip_chartjs = true;
 $module_scripts = ['clientes/index-personas'];
+$page_title = 'Clientes';
 include_once '../layouts/header.php';
 
 $controller = new PersonaController();

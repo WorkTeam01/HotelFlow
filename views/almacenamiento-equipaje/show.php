@@ -43,6 +43,7 @@ $skip_datatables = true;
 $skip_select2 = true;
 $skip_chartjs = true;
 
+$page_title = 'Detalle de equipaje';
 include_once '../layouts/header.php';
 ?>
 

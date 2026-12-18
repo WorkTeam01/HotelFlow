@@ -15,6 +15,7 @@ requireModuloVista('precios_equipaje');
 // Incluir el encabezado después de verificar permisos
 $skip_chartjs = true;
 $module_scripts = ['precios-equipaje/index-precios'];
+$page_title = 'Precios de equipaje';
 include_once '../layouts/header.php';
 
 $controller = new PrecioEquipajeController();

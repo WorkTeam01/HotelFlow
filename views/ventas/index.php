@@ -17,6 +17,7 @@ $skip_select2 = true;
 $skip_chartjs = true;
 $module_styles = ['ventas/ventas'];
 $module_scripts = ['ventas/index-ventas', 'ventas/anular-venta'];
+$page_title = 'Ventas';
 include_once '../layouts/header.php';
 
 $controller = new VentaController();

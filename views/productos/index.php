@@ -16,6 +16,7 @@ $module_styles = ['productos/productos'];
 $skip_select2 = true;
 $skip_chartjs = true;
 $module_scripts = ['productos/cambiar-estado-productos', 'productos/index-productos'];
+$page_title = 'Productos';
 include_once '../layouts/header.php';
 
 $controller = new ProductoController();

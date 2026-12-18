@@ -14,6 +14,7 @@ requireModuloVista('habitaciones');
 // Incluir el encabezado después de verificar permisos
 $skip_chartjs = true;
 $module_scripts = ['habitaciones/create-habitaciones'];
+$page_title = 'Nueva habitación';
 include_once '../layouts/header.php';
 
 // Instanciar el controlador

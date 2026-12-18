@@ -44,6 +44,7 @@ $module_scripts = ['tarifas/update-tarifa'];
 $module_styles = ['tarifas/tarifas-styles'];
 
 $skip_chartjs = true;
+$page_title = 'Editar tarifa';
 include_once '../layouts/header.php';
 ?>
 

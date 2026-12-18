@@ -52,6 +52,7 @@ if (EstadoRecepcion::cerrada($recepcion['estado'])) {
 
 // Incluir el encabezado después de verificar permisos
 $skip_chartjs = true;
+$page_title = 'Editar recepción';
 include_once '../layouts/header.php';
 
 // Estado canónico (etiqueta/color) desde la fuente única de verdad

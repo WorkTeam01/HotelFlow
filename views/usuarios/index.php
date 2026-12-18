@@ -22,6 +22,7 @@ if (!$authService->esAdministrador($idusuario)) {
 $skip_select2 = true;
 $skip_chartjs = true;
 $module_scripts = ['usuarios/index-usuarios'];
+$page_title = 'Usuarios';
 include_once '../layouts/header.php';
 
 $controller = new UsuarioController();

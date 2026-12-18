@@ -23,6 +23,7 @@ if (!$auth->esAdministrador($idusuario)) {
 // Incluir el encabezado después de verificar permisos
 $skip_chartjs = true;
 $module_scripts = ['pisos/index-pisos'];
+$page_title = 'Pisos';
 include_once '../layouts/header.php';
 
 $controller = new PisoController();

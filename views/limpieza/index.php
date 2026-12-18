@@ -14,6 +14,7 @@ requireModuloVista('limpieza');
 // Incluir el encabezado después de verificar permisos
 $skip_chartjs = true;
 $module_scripts = ['limpieza/index-limpieza'];
+$page_title = 'Limpieza';
 include_once '../layouts/header.php';
 
 // En el controlador que carga la vista index.php

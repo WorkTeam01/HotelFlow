@@ -46,6 +46,7 @@ $habitaciones_disponibles_cambio = $recepcion['estado'] === 'en_curso'
 
 $skip_select2 = true;
 $skip_chartjs = true;
+$page_title = 'Detalle de recepción';
 include_once '../layouts/header.php';
 
 // Estado canónico (etiqueta/color/icono) — fuente única de verdad

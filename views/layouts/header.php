@@ -30,7 +30,15 @@ global $URL;
         const CSRF_TOKEN = '<?= generateCSRFToken(); ?>';
         const BASE_URL = '<?= $URL; ?>';
     </script>
-    <title><?= $APP_NAME; ?></title>
+    <?php
+    // $page_title: variable opcional que cada vista declara ANTES de incluir este header
+    // (igual que $module_styles); sin ella la pestaña muestra solo el nombre de la app.
+    $__titulo_pestana = htmlspecialchars((string) $APP_NAME);
+    if (isset($page_title) && is_string($page_title) && trim($page_title) !== '') {
+        $__titulo_pestana = htmlspecialchars(trim($page_title)) . ' | ' . $__titulo_pestana;
+    }
+    ?>
+    <title><?= $__titulo_pestana; ?></title>
 
     <!-- Google Font: Source Sans Pro -->
     <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700&display=fallback">

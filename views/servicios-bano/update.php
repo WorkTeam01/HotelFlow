@@ -46,6 +46,7 @@ $module_scripts = ['servicios-bano/update-servicios-bano'];
 
 $skip_select2 = true;
 $skip_chartjs = true;
+$page_title = 'Editar servicio de baño';
 include_once '../layouts/header.php';
 
 $servicio = $datos['servicio'];

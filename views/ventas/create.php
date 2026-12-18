@@ -15,6 +15,7 @@ $skip_chartjs = true;
 $skip_datatables = true;
 $module_styles = ['ventas/ventas'];
 $module_scripts = ['ventas/venta-util', 'ventas/venta-selectores', 'ventas/venta-pagos', 'ventas/venta-detalle', 'ventas/create-venta'];
+$page_title = 'Nueva venta';
 include_once '../layouts/header.php';
 
 $datos = (new VentaController())->datosParaCrear();

@@ -45,6 +45,7 @@ $module_styles = ['usuarios/usuarios'];
 $module_scripts = ['usuarios/update-usuario', 'usuarios/permisos'];
 $skip_datatables = true; // Esta vista no usa tabla; evita cargar DataTables/pdfmake/vfs_fonts (~2.8MB)
 $skip_chartjs = true;
+$page_title = 'Editar usuario';
 include_once '../layouts/header.php';
 ?>
 

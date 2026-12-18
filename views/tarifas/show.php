@@ -39,6 +39,7 @@ $module_styles = ['tarifas/tarifas-styles'];
 
 $skip_select2 = true;
 $skip_chartjs = true;
+$page_title = 'Detalle de tarifa';
 include_once '../layouts/header.php';
 ?>
 

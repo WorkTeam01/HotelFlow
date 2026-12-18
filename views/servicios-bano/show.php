@@ -36,6 +36,7 @@ $skip_datatables = true;
 $skip_chartjs = true;
 $module_styles = ['servicios-bano/servicios-bano'];
 $module_scripts = ['servicios-bano/cambiar-estado-servicios-bano', 'servicios-bano/show-servicios-bano'];
+$page_title = 'Detalle de servicio de baño';
 include_once '../layouts/header.php';
 
 $servicio = $datos['servicio'];

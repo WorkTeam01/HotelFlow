@@ -46,6 +46,7 @@ if ($rol == 'Administrador') {
 }
 $skip_select2 = true;
 $skip_datatables = true;
+$page_title = 'Panel de control';
 
 // Incluir el header
 include 'views/layouts/header.php';

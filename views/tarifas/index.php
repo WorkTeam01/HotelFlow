@@ -17,6 +17,7 @@ requireModuloVista('tarifas', '');
 $skip_select2 = true;
 $skip_chartjs = true;
 $module_scripts = ['tarifas/index-tarifas'];
+$page_title = 'Tarifas';
 include_once '../layouts/header.php';
 
 $controller = new TarifaController();

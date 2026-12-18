@@ -32,6 +32,7 @@ if ($idhabitacion && !$habitacion) {
 }
 
 $skip_chartjs = true;
+$page_title = 'Nueva reserva';
 include_once '../layouts/header.php';
 ?>
 

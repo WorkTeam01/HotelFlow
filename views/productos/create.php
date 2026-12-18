@@ -22,6 +22,7 @@ $module_styles = ['productos/productos'];
 $skip_datatables = true;
 $skip_chartjs = true;
 $module_scripts = ['productos/producto-form', 'productos/create-producto'];
+$page_title = 'Nuevo producto';
 include_once '../layouts/header.php';
 ?>
 

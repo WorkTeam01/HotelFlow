@@ -17,6 +17,7 @@ $skip_select2 = true;
 $skip_chartjs = true;
 $module_styles = ['compras/compras'];
 $module_scripts = ['compras/index-compras', 'compras/cambiar-estado-compras'];
+$page_title = 'Compras';
 include_once '../layouts/header.php';
 
 $controller = new CompraController();

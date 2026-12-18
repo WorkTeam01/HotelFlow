@@ -14,6 +14,7 @@ $module_scripts = ['clientes/create-persona'];
 $module_styles = ['clientes/cliente-styles'];
 
 $skip_chartjs = true;
+$page_title = 'Nuevo cliente';
 include_once '../layouts/header.php';
 ?>
 

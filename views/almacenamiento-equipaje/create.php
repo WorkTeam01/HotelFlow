@@ -21,6 +21,7 @@ $module_styles = ['almacenamiento-equipaje/almacenamiento-equipaje'];
 $module_scripts = ['almacenamiento-equipaje/create-equipaje'];
 $skip_chartjs = true;
 
+$page_title = 'Nuevo equipaje';
 include_once '../layouts/header.php';
 ?>
 

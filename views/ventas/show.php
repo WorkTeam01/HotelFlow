@@ -55,6 +55,7 @@ $skip_select2 = true;
 $skip_chartjs = true;
 $module_styles = ['ventas/ventas'];
 $module_scripts = ['ventas/anular-venta'];
+$page_title = 'Detalle de venta';
 include_once '../layouts/header.php';
 ?>
 

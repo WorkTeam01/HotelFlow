@@ -39,6 +39,7 @@ $module_styles = ['tipohabitacion/tipo-habitacion-styles'];
 
 $skip_select2 = true;
 $skip_chartjs = true;
+$page_title = 'Editar tipo de habitación';
 include_once '../layouts/header.php';
 ?>
 

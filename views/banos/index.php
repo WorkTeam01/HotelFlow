@@ -14,6 +14,7 @@ requireModuloVista('banos');
 // Incluir el encabezado después de verificar permisos
 $skip_chartjs = true;
 $module_scripts = ['banos/index-banos'];
+$page_title = 'Baños';
 include_once '../layouts/header.php';
 
 $controller = new BanoController();

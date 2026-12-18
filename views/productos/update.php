@@ -47,6 +47,7 @@ $module_styles = ['productos/productos'];
 $skip_datatables = true;
 $skip_chartjs = true;
 $module_scripts = ['productos/producto-form', 'productos/cambiar-estado-productos', 'productos/update-productos'];
+$page_title = 'Editar producto';
 include_once '../layouts/header.php';
 ?>
 

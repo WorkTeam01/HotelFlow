@@ -45,6 +45,7 @@ $skip_datatables = true;
 $skip_select2 = true;
 $skip_chartjs = true;
 $module_scripts = ['productos/cambiar-estado-productos', 'productos/show-producto'];
+$page_title = 'Detalle de producto';
 include_once '../layouts/header.php';
 ?>
 

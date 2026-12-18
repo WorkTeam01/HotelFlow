@@ -16,6 +16,7 @@ requireModuloVista('tipohabitaciones', '', 'No tiene permisos de administrador.'
 $skip_select2 = true;
 $skip_chartjs = true;
 $module_scripts = ['tipohabitacion/index_tipohabitaciones'];
+$page_title = 'Tipos de habitación';
 include_once '../layouts/header.php';
 
 $controller = new TipoHabitacionController();

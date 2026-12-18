@@ -15,6 +15,7 @@ $skip_select2 = true;
 $skip_chartjs = true;
 $module_styles = ['servicios-bano/servicios-bano'];
 $module_scripts = ['servicios-bano/index-servicios-bano', 'servicios-bano/servicio-bano-rapido', 'servicios-bano/cambiar-estado-servicios-bano'];
+$page_title = 'Servicios de baño';
 include_once '../layouts/header.php';
 
 $controller = new ServicioBanoController();

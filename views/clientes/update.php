@@ -37,6 +37,7 @@ $module_scripts = ['clientes/update-persona'];
 $module_styles = ['clientes/cliente-styles'];
 
 $skip_chartjs = true;
+$page_title = 'Editar cliente';
 include_once '../layouts/header.php';
 ?>
 

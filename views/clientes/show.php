@@ -38,6 +38,7 @@ $module_styles = ['clientes/cliente-styles'];
 
 $skip_select2 = true;
 $skip_chartjs = true;
+$page_title = 'Detalle de cliente';
 include_once '../layouts/header.php';
 ?>
 

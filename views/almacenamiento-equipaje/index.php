@@ -14,6 +14,7 @@ requireModuloVista('equipajes', '');
 $skip_chartjs = true;
 $module_styles = ['almacenamiento-equipaje/almacenamiento-equipaje'];
 $module_scripts = ['almacenamiento-equipaje/cambiar-estado-equipajes', 'almacenamiento-equipaje/index-equipajes'];
+$page_title = 'Equipaje';
 include_once '../layouts/header.php';
 
 $controller = new AlmacenamientoEquipajeController();

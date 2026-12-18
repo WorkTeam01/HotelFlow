@@ -15,6 +15,7 @@ $skip_chartjs = true;
 $skip_datatables = true;
 $module_styles = ['compras/compras'];
 $module_scripts = ['ventas/venta-util', 'compras/compra-selector', 'compras/compra-detalle', 'compras/create-compras'];
+$page_title = 'Nueva compra';
 include_once '../layouts/header.php';
 
 $datos = (new CompraController())->datosParaCrear();

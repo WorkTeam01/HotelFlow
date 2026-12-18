@@ -21,6 +21,7 @@ $module_styles = ['tarifas/tarifas-styles'];
 
 // Incluir el encabezado
 $skip_chartjs = true;
+$page_title = 'Nueva tarifa';
 include_once '../layouts/header.php';
 ?>
 
