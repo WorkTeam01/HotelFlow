@@ -369,6 +369,42 @@ class Pago
                 return false;
             }
 
+            // Un reverso anula la línea original completa: se bloquea para que dos reversos
+            // concurrentes no la anulen dos veces ni se revierta una línea de otro folio.
+            if ($tipo === 'reverso') {
+                $stmtOriginal = $this->conexion->prepare(
+                    "SELECT tipo, montototal FROM {$this->tabla} WHERE id_pago = :id AND idrecepcion = :idrecepcion FOR UPDATE"
+                );
+                $stmtOriginal->bindValue(':id', (int)$idPagoReversado, PDO::PARAM_INT);
+                $stmtOriginal->bindValue(':idrecepcion', (int)$idrecepcion, PDO::PARAM_INT);
+                $stmtOriginal->execute();
+                $original = $stmtOriginal->fetch(PDO::FETCH_ASSOC);
+
+                $stmtYaReversada = $this->conexion->prepare(
+                    "SELECT COUNT(*) FROM {$this->tabla} WHERE id_pago_reversado = :id"
+                );
+                $stmtYaReversada->bindValue(':id', (int)$idPagoReversado, PDO::PARAM_INT);
+                $stmtYaReversada->execute();
+
+                $error = null;
+                if (!$original) {
+                    $error = 'La línea a reversar no pertenece a esta recepción.';
+                } elseif (!in_array($original['tipo'], ['cargo', 'pago'], true)) {
+                    $error = 'Un reverso no puede reversarse.';
+                } elseif ((int)$stmtYaReversada->fetchColumn() > 0) {
+                    $error = 'La línea ya fue reversada.';
+                } elseif (round((float)$monto, 2) !== round((float)$original['montototal'], 2)) {
+                    $error = 'El reverso debe ser por el monto íntegro de la línea original.';
+                }
+                if ($error !== null) {
+                    if ($propia) {
+                        $this->conexion->rollBack();
+                    }
+                    $this->lastError = $error;
+                    return false;
+                }
+            }
+
             $query = "INSERT INTO {$this->tabla}
                       (idrecepcion, idservicio_bano, tipo, concepto, montototal, metodopago, idusuario, id_pago_reversado)
                       VALUES (:idrecepcion, :idservicio, :tipo, :concepto, :monto, :metodopago, :idusuario, :idreversado)";

@@ -385,6 +385,14 @@ class Recepcion
             // Orden canónico de bloqueo: recepcion -> habitaciones
             $recepcion_anterior = $this->getByIdForUpdate($id);
 
+            // El estado se revalida con la fila bloqueada: un check-out o una cancelación
+            // concurrentes pueden haber cerrado la estancia después de la lectura del controlador
+            if (!$recepcion_anterior || EstadoRecepcion::cerrada($recepcion_anterior['estado'])) {
+                $this->conexion->rollBack();
+                $this->lastError = 'La estancia está cerrada y no puede editarse.';
+                return false;
+            }
+
             // Si cambian las fechas de la estancia, revalidar solape sobre la misma
             // habitación (excluyéndose a sí misma). Bloquear habitaciones después de
             // recepcion (orden canónico) antes de la comprobación.
