@@ -204,28 +204,6 @@ class Producto
     }
 
     /**
-     * Actualiza el stock de un producto
-     * 
-     * @param int $id ID del producto
-     * @param int $cantidad Cantidad a sumar (positivo) o restar (negativo)
-     * @return bool True si se actualizó correctamente, False en caso contrario
-     */
-    public function actualizarStock($id, $cantidad)
-    {
-        try {
-            $query = "UPDATE {$this->tabla} SET stock = stock + :cantidad WHERE idproducto = :id";
-            $stmt = $this->conexion->prepare($query);
-            $stmt->bindParam(':cantidad', $cantidad, PDO::PARAM_INT);
-            $stmt->bindParam(':id', $id, PDO::PARAM_INT);
-            return $stmt->execute();
-        } catch (PDOException $e) {
-            error_log('[' . static::class . '] ' . $e->getMessage());
-            $this->lastError = 'Ocurrió un error inesperado. Intente nuevamente.';
-            return false;
-        }
-    }
-
-    /**
      * Actualiza el estado de un producto
      * 
      * @param int $id ID del producto
@@ -525,46 +503,6 @@ class Producto
             error_log('[' . static::class . '] ' . $e->getMessage());
             $this->lastError = 'Ocurrió un error inesperado. Intente nuevamente.';
             return false;
-        }
-    }
-
-    /**
-     * Verifica si un producto tiene stock suficiente
-     * 
-     * @param int $idproducto ID del producto
-     * @param int $cantidadRequerida Cantidad requerida
-     * @return array Información sobre el stock
-     */
-    public function verificarStock($idproducto, $cantidadRequerida = 1)
-    {
-        try {
-            $producto = $this->getById($idproducto);
-
-            if (!$producto) {
-                return [
-                    'tiene_stock' => false,
-                    'mensaje' => 'Producto no encontrado',
-                    'stock_actual' => 0
-                ];
-            }
-
-            $stockActual = (int)$producto['stock'];
-            $tieneStock = ($stockActual >= $cantidadRequerida);
-
-            return [
-                'tiene_stock' => $tieneStock,
-                'stock_actual' => $stockActual,
-                'cantidad_requerida' => $cantidadRequerida,
-                'stock_restante' => $stockActual - $cantidadRequerida,
-                'mensaje' => $tieneStock ? 'Stock suficiente' : "Stock insuficiente. Disponible: {$stockActual}, Requerido: {$cantidadRequerida}"
-            ];
-        } catch (Exception $e) {
-            error_log('[' . static::class . '] ' . $e->getMessage());
-            return [
-                'tiene_stock' => false,
-                'mensaje' => 'Ocurrió un error inesperado. Intente nuevamente.',
-                'stock_actual' => 0
-            ];
         }
     }
 
