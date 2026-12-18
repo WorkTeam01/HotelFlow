@@ -76,7 +76,7 @@ $estadisticas = $controller->getEstadisticas();
                     <span class="info-box-icon bg-danger elevation-1"><i class="fas fa-dollar-sign"></i></span>
                     <div class="info-box-content">
                         <span class="info-box-text">Rango de Precios</span>
-                        <span class="info-box-number">$<?= number_format($estadisticas['min_precio'], 2); ?> - $<?= number_format($estadisticas['max_precio'], 2); ?></span>
+                        <span class="info-box-number">Bs. <?= number_format($estadisticas['min_precio'], 2); ?> - Bs. <?= number_format($estadisticas['max_precio'], 2); ?></span>
                     </div>
                 </div>
             </div>
@@ -124,7 +124,7 @@ $estadisticas = $controller->getEstadisticas();
                                             <td class="text-center"><?= $contador++; ?></td>
                                             <td><?= htmlspecialchars($precio['tamano']); ?></td>
                                             <td><?= !empty($precio['descripcion']) ? htmlspecialchars($precio['descripcion']) : '<em class="text-muted">Sin descripción</em>'; ?></td>
-                                            <td class="text-right">$<?= number_format($precio['precio'], 2); ?></td>
+                                            <td class="text-right">Bs. <?= number_format($precio['precio'], 2); ?></td>
                                             <td class="text-center">
                                                 <span class="badge <?= $clase_estado; ?>"><?= $texto_estado; ?></span>
                                             </td>
@@ -194,7 +194,7 @@ $estadisticas = $controller->getEstadisticas();
                         <label for="precio">Precio <span class="text-danger">*</span></label>
                         <div class="input-group">
                             <div class="input-group-prepend">
-                                <span class="input-group-text">$</span>
+                                <span class="input-group-text">Bs.</span>
                             </div>
                             <input type="number" class="form-control" id="precio" name="precio" step="0.01" min="0" required>
                         </div>

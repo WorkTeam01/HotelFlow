@@ -116,7 +116,7 @@ $(document).ready(function () {
     });
 
     // Manejar cambio de estado
-    $('.cambiar-estado').on('click', function (e) {
+    $(document).on('click', '.cambiar-estado', function (e) {
         e.preventDefault();
 
         const banoId = $(this).data('id');
