@@ -99,7 +99,7 @@ try {
     }
 
     // Los usuarios no administradores solo generan el recibo de sus propias ventas
-    if (!$authService->esAdministrador($idusuario) && (int)$venta['idusuario'] !== (int)$idusuario) {
+    if (!AuthorizationService::puedeVerRegistroPropio($venta, $idusuario, $authService->esAdministrador($idusuario))) {
         die("Error: No tiene permisos para generar este recibo");
     }
 

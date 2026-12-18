@@ -33,7 +33,7 @@ if (!$compra) {
     exit;
 }
 
-if (!$authService->esAdministrador($idusuario) && $compra['idusuario'] != $idusuario) {
+if (!AuthorizationService::puedeVerRegistroPropio($compra, $idusuario, $authService->esAdministrador($idusuario))) {
     $_SESSION['mensaje'] = 'No tiene permisos para ver esta compra.';
     $_SESSION['icono'] = 'error';
     header('Location: index.php');

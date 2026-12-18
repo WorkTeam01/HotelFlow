@@ -26,6 +26,28 @@ class AuthorizationService
     }
 
     /**
+     * Decide si el usuario de la sesión puede ver un registro con dueño (venta, compra).
+     * Es estático y no toca la BD para poder probarlo sin conexión: el rol llega ya resuelto.
+     * Sin `idusuario` en el registro, o con sesión sin identificar (0), un no-administrador
+     * nunca coincide: un registro huérfano no se abre por igualdad de vacíos.
+     *
+     * @param array $registro Fila con la clave `idusuario` del dueño
+     * @param int|string $idusuarioSesion Usuario de la sesión (se compara como entero)
+     * @param bool $esAdmin Resultado de esAdministrador() para ese usuario
+     */
+    public static function puedeVerRegistroPropio(array $registro, $idusuarioSesion, bool $esAdmin): bool
+    {
+        if ($esAdmin) {
+            return true;
+        }
+
+        $idSesion = (int) $idusuarioSesion;
+        $idDueno = isset($registro['idusuario']) ? (int) $registro['idusuario'] : 0;
+
+        return $idSesion > 0 && $idDueno === $idSesion;
+    }
+
+    /**
      * Verifica si un usuario tiene un permiso específico
      * 
      * @param int $idusuario ID del usuario

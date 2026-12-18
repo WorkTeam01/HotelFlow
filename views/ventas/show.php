@@ -37,7 +37,7 @@ if (!$venta) {
 }
 
 // IDOR: no-admin solo puede ver sus propias ventas
-if (!$authService->esAdministrador($idusuario) && $venta['idusuario'] != $idusuario) {
+if (!AuthorizationService::puedeVerRegistroPropio($venta, $idusuario, $authService->esAdministrador($idusuario))) {
     $_SESSION['mensaje'] = 'No tiene permisos para ver esta venta.';
     $_SESSION['icono'] = 'error';
     header('Location: ' . $URL . 'views/ventas/index.php');
