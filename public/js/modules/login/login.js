@@ -59,22 +59,24 @@ $(document).ready(function() {
                 icon: 'error',
                 title: 'Por favor revise los campos marcados'
             });
+            // Después del toast: SweetAlert restaura el foco al abrirse
+            $('#login-form .is-invalid').first().trigger('focus');
             return;
         }
 
-        // Show loading state and submit immediately
-        Swal.fire({
-            toast: true,
-            position: 'top-end',
-            showConfirmButton: false,
-            timer: 3000,
-            title: 'Iniciando sesión...',
-            didOpen: () => {
-                Swal.showLoading();
-            }
-        });
+        // Botón en estado de carga: evita el doble envío y comunica que la petición está en curso
+        const $boton = $(this).find('button[type="submit"]');
+        $boton.prop('disabled', true).attr('aria-busy', 'true')
+            .html('<span class="fas fa-spinner fa-spin mr-2" aria-hidden="true"></span> Iniciando sesión...');
 
         this.submit();
+    });
+
+    // Volver con «Atrás» (bfcache) restaura la página con el botón aún bloqueado
+    window.addEventListener('pageshow', function(e) {
+        if (!e.persisted) return;
+        $('#login-form button[type="submit"]').prop('disabled', false).removeAttr('aria-busy')
+            .html('<i class="fas fa-sign-in-alt mr-2" aria-hidden="true"></i> Iniciar Sesión');
     });
 
     // Remove invalid state on input

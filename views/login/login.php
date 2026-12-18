@@ -36,7 +36,7 @@ require_once __DIR__ . '/../../config/config.php';
     <!-- Tokens de color (login no usa header.php, pero login.css depende de ellos) -->
     <link rel="stylesheet" href="<?= $URL; ?>public/css/core/tokens.css">
     <!-- Custom login styles -->
-    <link rel="stylesheet" href="<?= $URL; ?>public/css/modules/login/login.css">
+    <link rel="stylesheet" href="<?= $URL; ?>public/css/modules/login/login.css?v=<?= filemtime(__DIR__ . "/../../public/css/modules/login/login.css"); ?>">
     <!-- Sweetalert2 -->
     <link rel="stylesheet" href="<?= $URL; ?>public/css/plugins/sweetalert2/sweetalert2.min.css">
     <script src="<?= $URL; ?>public/js/plugins/sweetalert2/sweetalert2.min.js"></script>
@@ -44,23 +44,22 @@ require_once __DIR__ . '/../../config/config.php';
 
 <body class="hold-transition login-page">
     <div class="login-box">
-        <div class="login-logo">
-            <h1 class="sr-only"><?= $APP_NAME; ?></h1>
-            <img src="<?= $URL; ?>public/img/brand/logo-apilado.svg" alt="" width="260" height="156">
-        </div>
         <div class="card card-outline card-primary">
             <div class="card-body login-card-body">
-                <h2 class="login-titulo">Bienvenido</h2>
+                <div class="login-logo">
+                    <h1 class="sr-only"><?= $APP_NAME; ?></h1>
+                    <img src="<?= $URL; ?>public/img/brand/logo-apilado.svg" alt="" width="200" height="120">
+                </div>
                 <p class="login-box-msg">Ingrese sus credenciales para acceder</p>
 
                 <form action="<?= $URL; ?>controllers/auth/login.php" method="post" id="login-form" novalidate>
                     <!-- Token CSRF para protección contra CSRF -->
                     <input type="hidden" name="csrf_token" value="<?php echo generateCSRFToken(); ?>">
 
-                    <div class="input-group mb-1">
+                    <div class="input-group">
                         <label for="identifier-field" class="sr-only">Email o número de documento</label>
                         <input type="text" name="identifier" id="identifier-field" class="form-control" placeholder="Email o Número de documento"
-                            autocomplete="username" required aria-describedby="identifier-error">
+                            autocomplete="username" autocapitalize="none" spellcheck="false" required aria-describedby="identifier-error">
                         <div class="input-group-append">
                             <div class="input-group-text">
                                 <span class="fas fa-user" aria-hidden="true"></span>
@@ -69,7 +68,7 @@ require_once __DIR__ . '/../../config/config.php';
                     </div>
                     <div id="identifier-error" class="invalid-feedback" role="alert"></div>
 
-                    <div class="input-group mb-1">
+                    <div class="input-group">
                         <label for="password-field" class="sr-only">Contraseña</label>
                         <input type="password" name="clave" id="password-field" class="form-control" placeholder="Contraseña"
                             autocomplete="current-password" required aria-describedby="password-error">
@@ -85,7 +84,7 @@ require_once __DIR__ . '/../../config/config.php';
                     <div class="row mt-3">
                         <div class="col-12">
                             <button type="submit" class="btn btn-primary btn-block">
-                                <i class="fas fa-sign-in-alt mr-2"></i> Iniciar Sesión
+                                <i class="fas fa-sign-in-alt mr-2" aria-hidden="true"></i> Iniciar Sesión
                             </button>
                         </div>
                     </div>
@@ -108,7 +107,7 @@ require_once __DIR__ . '/../../config/config.php';
     <script src="<?= $URL; ?>public/js/core/common-utils.js"></script>
 
     <!-- Custom login script -->
-    <script src="<?= $URL; ?>public/js/modules/login/login.js"></script>
+    <script src="<?= $URL; ?>public/js/modules/login/login.js?v=<?= filemtime(__DIR__ . "/../../public/js/modules/login/login.js"); ?>"></script>
 
     <?php
     // Incluir mensajes
