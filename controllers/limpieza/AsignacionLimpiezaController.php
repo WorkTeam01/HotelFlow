@@ -1,5 +1,8 @@
 <?php
 
+// Los dashboards llaman a accionesEstado() sin instanciar el controlador: el modelo debe cargarse con el archivo.
+require_once __DIR__ . '/../../models/AsignacionLimpieza.php';
+
 /**
  * Controlador de Asignaciones de Limpieza
  * 
@@ -21,8 +24,6 @@ class AsignacionLimpiezaController
      */
     public function __construct()
     {
-        // Incluir el modelo de AsignacionLimpieza
-        require_once __DIR__ . '/../../models/AsignacionLimpieza.php';
         $this->modelo = new AsignacionLimpieza();
     }
 

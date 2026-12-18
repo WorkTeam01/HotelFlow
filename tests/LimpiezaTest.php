@@ -318,4 +318,11 @@ $reserva = insertar('recepcion', [
 ]);
 verificar('una reserva futura sí convive con la estancia en curso', true, $reserva > 0);
 
+// Los dashboards llaman a accionesEstado() sin instanciar el controlador: en un proceso limpio
+// el modelo debe cargarse junto con el archivo (antes era un "Class not found" en el dashboard).
+$script = 'require ' . var_export(__DIR__ . '/../controllers/limpieza/AsignacionLimpiezaController.php', true)
+    . '; echo count(AsignacionLimpiezaController::accionesEstado("pendiente", "Limpieza", true));';
+$salida = trim((string) shell_exec(escapeshellarg(PHP_BINARY) . ' -r ' . escapeshellarg($script) . ' 2>&1'));
+verificar('accionesEstado() funciona sin instanciar el controlador (proceso limpio)', '1', $salida);
+
 terminar();
