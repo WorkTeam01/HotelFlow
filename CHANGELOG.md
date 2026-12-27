@@ -7,6 +7,21 @@ y este proyecto usa [Versionado Semántico](https://semver.org/lang/es/) (sin pr
 
 ## [Unreleased]
 
+## [1.11.0] - 2026-12-27
+
+### Changed
+
+- **Requiere PHP 8.4 o superior** (antes 8.2), con las extensiones `pdo_mysql`, `gd`, `mbstring` y `fileinfo`. CI corre en 8.4 y falla ante deprecaciones o warnings de PHP.
+
+### Security
+
+- Las contraseñas usan bcrypt con coste 12 y los hashes anteriores se actualizan al iniciar sesión; el hash de relleno para usuarios inexistentes tiene el mismo coste, para que el tiempo de respuesta no delate qué cuentas existen.
+
+### Fixed
+
+- Un fallo de conexión o de lectura de `.env` sale con código de error, así que los tests ya no lo dan por bueno.
+- El detalle de una venta anulada sin fecha de actualización ya no muestra «31/12/1969».
+
 ## [1.10.0] - 2026-12-17
 
 ### Added
@@ -655,7 +670,8 @@ ALTER TABLE `recepcion` ADD KEY `idx_recepcion_estado_entrada` (`estado`,`fechae
 
 - Sin credenciales, datos personales ni información de negocio real en el código versionado; `.env` fuera del control de versiones.
 
-[Unreleased]: https://github.com/WorkTeam01/HotelFlow/compare/1.10.0...HEAD
+[Unreleased]: https://github.com/WorkTeam01/HotelFlow/compare/1.11.0...HEAD
+[1.11.0]: https://github.com/WorkTeam01/HotelFlow/compare/1.10.0...1.11.0
 [1.10.0]: https://github.com/WorkTeam01/HotelFlow/compare/1.9.3...1.10.0
 [1.9.3]: https://github.com/WorkTeam01/HotelFlow/compare/1.9.2...1.9.3
 [1.9.2]: https://github.com/WorkTeam01/HotelFlow/compare/1.9.1...1.9.2

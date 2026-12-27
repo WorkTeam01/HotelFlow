@@ -35,7 +35,7 @@ Cada plantilla usa 5 ejes:
 Actua como desarrollador PHP Senior especializado en MVC sin framework.
 
 [Contexto]
-Proyecto: HotelFlow (PHP 8.2+, MariaDB 10.4+).
+Proyecto: HotelFlow (PHP 8.4+, MariaDB 10.4+).
 Arquitectura: MVC custom con require/include, sin framework (Composer solo para PHPStan en desarrollo).
 Stack frontend: AdminLTE 3, Bootstrap 4, jQuery 3, DataTables, SweetAlert2, Select2.
 Modulo activo: _______________

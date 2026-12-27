@@ -6,7 +6,7 @@ Este archivo proporciona orientación a Claude Code (claude.ai/code) cuando trab
 
 HotelFlow es una aplicación PHP para administración hotelera usando arquitectura MVC. Gestiona habitaciones, huéspedes, check-in/out, servicios de baño, almacenamiento de equipaje, ventas, compras y permisos de usuarios.
 
-**Stack Tecnológico:** PHP 8.2+, MariaDB 10.4+, Bootstrap 4, AdminLTE 3, jQuery 3, DataTables, TCPDF para generación de PDF
+**Stack Tecnológico:** PHP 8.4+, MariaDB 10.4+, Bootstrap 4, AdminLTE 3, jQuery 3, DataTables, TCPDF para generación de PDF
 
 ## Configuración de Desarrollo
 
@@ -45,6 +45,8 @@ php tests/preparar-bd.php --seed                   # recrea la BD de pruebas car
 php tests/verificar-consistencia.php               # el seed debe cuadrar con los cuatro libros mayores (CI lo ejecuta tras la suite)
 ```
 
+- CI corre en PHP 8.4 con `DEBUG=true` y falla si la salida de los tests trae `Deprecated:` o `Warning:` de PHP.
+- Un error fatal de arranque sale con `echo` + `exit(1)`, nunca con `die('texto')`: ese sale con código 0 y `tests/run.php` lo da por bueno.
 - El baseline congela los errores existentes: CI falla solo con errores nuevos. Al corregir uno, regenerarlo con `--generate-baseline` y sube de nivel por rondas.
 - Los tests son scripts PHP sin dependencias (`tests/bootstrap.php` expone `verificar()`, `escenario()` y `checkIn()`), contra MariaDB real: SQLite no replica `FOR UPDATE` ni el orden de evaluación del `UPDATE`. `bootstrap.php` fuerza `DB_NAME=db_hotel_flow_test` y aborta si la conexión apunta a otra BD; `TEST_DB_HOST/USER/PASS` sustituyen las credenciales de `.env` (CI las usa con un servicio MariaDB). Cada test crea sus propios datos con sufijo aleatorio.
 - `tests/ConsistenciaTest.php` altera a propósito un cache de cada libro mayor y exige que se reporte; restaura lo que toca, porque la BD de pruebas se comparte entre archivos. `tests/LimpiezaTest.php` cubre la matriz por rol, la atomicidad del cambio de estado con la liberación, la unicidad de la estancia en curso y las acciones ofrecidas a cada cargo.
@@ -178,6 +180,8 @@ Tras una pasada de endurecimiento de seguridad en todo el código, todo endpoint
 - **Permisos por cargo definidos por nombre, no por ID:** `AuthorizationService::permisosPorCargo()` es la única fuente de verdad (usada por `cargoTienePermiso`, `obtenerPermisosPorCargo` y `obtenerPermisosAgrupados`). Los cargos válidos son `Administrador`, `Recepcionista`, `Limpieza` (no `admin`/`recepcionista`/`vendedor` — esos nombres no existen en la BD). Los permisos se listan por su `nombre` en la tabla `permiso`, no por `idpermiso` hardcodeado.
 
 - **CSRF obligatorio, no opcional:** no usar `if (isset($_POST['csrf_token']))` como condición para verificar — el token debe verificarse siempre que el POST/GET provenga de una acción de escritura, tratando ausencia de token como inválido. Usar siempre las funciones globales `verifyCSRFToken()`/`generateCSRFToken()`/`regenerateCSRFToken()` de `views/layouts/session.php` (comparación con `hash_equals()`) — no duplicar esta lógica en controladores. Acciones de anulación por GET (ej. `anular_venta.php`) también deben llevar `csrf_token` en la URL.
+
+- **Contraseñas: bcrypt de coste fijo (`Usuario::OPCIONES_HASH`).** `HASH_DUMMY` debe tener el mismo coste; el login correcto rehashea con `actualizarClave()` sin tocar `fechaactualizacion`, y un fallo del rehash no lo interrumpe (`tests/UsuarioClaveTest.php`).
 
 - **Rate-limiting de login:** `AuthController::login()` usa `models/IntentoLogin.php` (tabla `intentos_login`, append-only, sin FK a `usuarios`) para bloquear por `identificador` (correo/documento, normalizado a lower/trim) e IP dentro de una ventana deslizante. El conteo es solo `INSERT` + `SELECT COUNT`, nunca un contador mutado in-place, por lo que no requiere `SELECT ... FOR UPDATE`. La verificación de bloqueo es **fail-open**: si la consulta de conteo falla por error de BD, no se bloquea el login (evita DoS por fallo de infraestructura), pero el error se loguea igual. Un login exitoso reinicia el conteo de fallos del identificador (solo cuentan los fallos con `id` posterior al último éxito; la tabla sigue siendo append-only) pero no el de la IP, que puede ser compartida. Cada intento (éxito o fallo) se registra vía `registrar()`; `limpiarAntiguos()` purga filas antiguas y se invoca probabilísticamente (1/100) en cada request de login para evitar depender de un cron.
   - Umbrales configurables vía `.env`, expuestos en `config/config.php` bajo la clave `login_rate_limit` (mismo patrón que `app.timezone` en `Conexion`: `config.php` es la única fuente de verdad, los modelos no llaman a `env()` directamente) y leídos en el constructor de `IntentoLogin` (no como `const`, para poder variar por entorno):

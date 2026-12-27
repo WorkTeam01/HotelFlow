@@ -6,9 +6,9 @@
 
 **Sistema integral para la administración de establecimientos hoteleros**
 
-[![Versión](https://img.shields.io/badge/Versión-1.10.0-blue?style=flat-square)](CHANGELOG.md)
+[![Versión](https://img.shields.io/badge/Versión-1.11.0-blue?style=flat-square)](CHANGELOG.md)
 [![CI](https://github.com/WorkTeam01/HotelFlow/actions/workflows/ci.yml/badge.svg)](https://github.com/WorkTeam01/HotelFlow/actions/workflows/ci.yml)
-[![PHP](https://img.shields.io/badge/PHP-8.2+-777BB4?style=flat-square&logo=php&logoColor=white)](https://php.net)
+[![PHP](https://img.shields.io/badge/PHP-8.4+-777BB4?style=flat-square&logo=php&logoColor=white)](https://php.net)
 [![MariaDB](https://img.shields.io/badge/MariaDB-10.4+-003545?style=flat-square&logo=mariadb&logoColor=white)](https://mariadb.org)
 [![Bootstrap](https://img.shields.io/badge/Bootstrap-4-7952B3?style=flat-square&logo=bootstrap&logoColor=white)](https://getbootstrap.com)
 [![License](https://img.shields.io/badge/Licencia-MIT-green?style=flat-square)](LICENSE)
@@ -93,11 +93,11 @@ Historial con indicadores (pendientes por recibir, invertido y compras del mes, 
 
 ## Requisitos
 
-| Componente   | Versión                           |
-| ------------ | --------------------------------- |
-| PHP          | 8.2.4+ con PDO, GD, mbstring, zip |
-| MariaDB      | 10.4.28+                          |
-| Servidor Web | Apache o Nginx                    |
+| Componente   | Versión                                    |
+| ------------ | ------------------------------------------ |
+| PHP          | 8.4+ con pdo_mysql, gd, mbstring, fileinfo |
+| MariaDB      | 10.4.28+                                   |
+| Servidor Web | Apache o Nginx                             |
 
 Para desarrollar (opcional): Composer, para PHPStan, y el cliente `mysql`, para recrear la BD de los tests. La aplicación no necesita Composer en producción.
 
@@ -181,7 +181,7 @@ HotelFlow/
 
 **Backend**
 
-- PHP 8.2+ con arquitectura MVC
+- PHP 8.4+ con arquitectura MVC
 - PDO para acceso a datos
 - TCPDF 6.7.5 para generación de PDF
 - Sistema de sesiones con RBAC
@@ -272,7 +272,7 @@ Las contribuciones son bienvenidas. Para colaborar:
 composer install                                 # solo PHPStan
 vendor/bin/phpstan analyse --memory-limit=1G     # nivel 1; el baseline congela los errores existentes
 php tests/preparar-bd.php                        # recrea db_hotel_flow_test desde database/db_hotel_flow.sql
-php tests/run.php                                # tests de caracterización y reglas de dominio (recepción, folio, compras, baño, ventas, equipaje, limpieza, rate-limit del login, CHECKs del esquema, guardas de módulo, consistencia)
+php tests/run.php                                # tests de caracterización y reglas de dominio (recepción, folio, compras, baño, ventas, equipaje, limpieza, rate-limit del login, hash de contraseñas, CHECKs del esquema, guardas de módulo, consistencia)
 php tests/preparar-bd.php --seed                 # lo mismo, cargando además los datos de demostración
 php tests/verificar-consistencia.php             # exige que el seed cuadre con los libros mayores
 ```
