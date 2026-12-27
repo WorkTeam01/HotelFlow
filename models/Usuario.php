@@ -42,6 +42,12 @@ class Usuario
     /** Coste fijo de bcrypt: el de HASH_DUMMY debe coincidir para no delatar usuarios inexistentes. */
     private const OPCIONES_HASH = ['cost' => 12];
 
+    /** Verificaciones de relleno por coste, para las cuentas con un hash aún sin migrar. */
+    private const HASH_RELLENO = [
+        10 => '$2y$10$twGKK3SV6mpS9W1GzN/USOX8eo1hqL2DNPuD8z5QIWw/WxmF0LTVC',
+        11 => '$2y$11$gUbGPHgqw16SfP4rAHtNWu2r3xFFp2YAFsiZKyGgDv8ndIYn/PO4a',
+    ];
+
     /**
      * Constructor de la clase
      */
@@ -259,17 +265,15 @@ class Usuario
      * 
      * @param int $id ID del usuario
      * @param string $clave Nueva contraseña
-     * @param bool $conservarFecha No marcar `fechaactualizacion` (el usuario no cambió nada)
      * @return bool True si se actualizó correctamente, False en caso contrario
      */
-    public function actualizarClave($id, $clave, bool $conservarFecha = false)
+    public function actualizarClave($id, $clave)
     {
         try {
             // Encriptar la nueva contraseña
             $clave_hash = password_hash($clave, PASSWORD_BCRYPT, self::OPCIONES_HASH);
 
-            $fecha = $conservarFecha ? ', fechaactualizacion = fechaactualizacion' : '';
-            $query = "UPDATE {$this->tabla} SET clave = :clave{$fecha} WHERE idusuario = :id";
+            $query = "UPDATE {$this->tabla} SET clave = :clave WHERE idusuario = :id";
             $stmt = $this->conexion->prepare($query);
             $stmt->bindParam(':clave', $clave_hash, PDO::PARAM_STR);
             $stmt->bindParam(':id', $id, PDO::PARAM_INT);
@@ -468,16 +472,44 @@ class Usuario
 
     /**
      * Migra el hash al coste vigente aprovechando que la contraseña ya fue verificada.
-     * Si falla, el login continúa y se reintenta la próxima vez.
+     * Solo reemplaza el hash que se verificó: si la contraseña cambió entretanto, no la pisa.
+     * No toca `fechaactualizacion`. Si falla, el login continúa y se reintenta la próxima vez.
      */
     private function actualizarHashSiHaceFalta(array $usuario, string $clave): void
     {
         try {
             if (password_needs_rehash($usuario['clave'], PASSWORD_BCRYPT, self::OPCIONES_HASH)) {
-                $this->actualizarClave($usuario['idusuario'], $clave, true);
+                // BINARY: la collation de la tabla no distingue mayúsculas
+                $stmt = $this->conexion->prepare(
+                    "UPDATE {$this->tabla} SET clave = :nueva, fechaactualizacion = fechaactualizacion
+                     WHERE idusuario = :id AND BINARY clave = :verificada"
+                );
+                $stmt->execute([
+                    ':nueva' => password_hash($clave, PASSWORD_BCRYPT, self::OPCIONES_HASH),
+                    ':id' => $usuario['idusuario'],
+                    ':verificada' => $usuario['clave'],
+                ]);
             }
         } catch (Throwable $e) {
             error_log('[' . static::class . '] ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Costes a verificar de más para que rechazar un hash antiguo tarde lo mismo que
+     * rechazar uno vigente: 2^c + 2^c + ... + 2^11 = 2^12.
+     */
+    private static function costesDeRelleno(string $hash): array
+    {
+        $coste = password_get_info($hash)['options']['cost'] ?? self::OPCIONES_HASH['cost'];
+
+        return array_values(array_filter(array_keys(self::HASH_RELLENO), fn($c) => $c >= $coste));
+    }
+
+    private function igualarTiempoDeRechazo(string $hash, string $clave): void
+    {
+        foreach (self::costesDeRelleno($hash) as $coste) {
+            password_verify($clave, self::HASH_RELLENO[$coste]);
         }
     }
 
@@ -509,6 +541,7 @@ class Usuario
                 return $usuario;
             }
 
+            $this->igualarTiempoDeRechazo($hash_para_verificar, $clave);
             return false;
         } catch (PDOException $e) {
             error_log('[' . static::class . '] ' . $e->getMessage());
@@ -543,6 +576,7 @@ class Usuario
                 return $usuario;
             }
 
+            $this->igualarTiempoDeRechazo($hash_para_verificar, $clave);
             return false;
         } catch (PDOException $e) {
             error_log('[' . static::class . '] ' . $e->getMessage());

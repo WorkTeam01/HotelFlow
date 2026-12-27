@@ -7,6 +7,11 @@ y este proyecto usa [Versionado Semántico](https://semver.org/lang/es/) (sin pr
 
 ## [Unreleased]
 
+### Security
+
+- El login rehashea la contraseña solo si el hash guardado sigue siendo el que se verificó: un cambio de contraseña simultáneo ya no puede revertirse.
+- Rechazar el acceso a una cuenta con un hash antiguo tarda lo mismo que rechazar un usuario inexistente; los datos de demostración usan coste 12.
+
 ## [1.11.0] - 2026-12-27
 
 ### Changed

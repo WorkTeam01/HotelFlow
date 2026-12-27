@@ -48,4 +48,18 @@ verificar('un usuario nuevo tiene el coste del dummy', $coste($dummy), $coste($h
 $modelo->actualizarClave($id, 'otraclave123');
 verificar('una clave cambiada tiene el coste del dummy', $coste($dummy), $coste($hashDe($id)));
 
+// Cambio de contraseña mientras otro login rehashea: el hash verificado ya no es el guardado
+$rehash = new ReflectionMethod(Usuario::class, 'actualizarHashSiHaceFalta');
+$vigente = $hashDe($id);
+$rehash->invoke($modelo, ['idusuario' => $id, 'clave' => $antiguo], 'secreto123');
+verificar('el rehash no pisa una contraseña cambiada entretanto', $vigente, $hashDe($id));
+
+$relleno = new ReflectionMethod(Usuario::class, 'costesDeRelleno');
+$trabajo = fn(string $hash) => (2 ** $coste($hash))
+    + array_sum(array_map(fn($c) => 2 ** $c, $relleno->invoke(null, $hash)));
+verificar('rechazar un hash antiguo cuesta lo mismo que rechazar el dummy', $trabajo($dummy), $trabajo($antiguo));
+foreach ((new ReflectionClassConstant(Usuario::class, 'HASH_RELLENO'))->getValue() as $c => $hash) {
+    verificar("el hash de relleno $c es un bcrypt de ese coste", [60, $c], [strlen($hash), $coste($hash)]);
+}
+
 terminar();
