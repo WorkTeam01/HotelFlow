@@ -45,11 +45,11 @@ INSERT INTO `permiso` (`nombre`) VALUES
 
 -- Usuarios
 INSERT INTO `usuarios` (`idusuario`, `nombre`, `apellidop`, `apellidom`, `tipodocumento`, `numdocumento`, `telefono`, `correo`, `cargo`, `clave`, `estado`, `fechacreacion`) VALUES
-(1, 'Admin', 'Sistema', NULL, 'CI', '00000001', NULL, 'admin@hotelflow.local', 'Administrador', '$2y$10$oOuyzOz0J896yI8dbnJeYOcO14fYJpX6ockCLMD.EwGWnzp1fYRLu', 1, TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 60 DAY), '09:00:00')),
-(2, 'Ana', 'Torrez', 'Vega', 'CI', '00000002', '70000002', 'recepcion@hotelflow.local', 'Recepcionista', '$2y$10$cG/hHmwIu5cUZ92izmDbUOpTpAh7P2Muv69ys7eJQkdQZlffLPD9C', 1, TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 60 DAY), '09:00:00')),
-(3, 'Luis', 'Quispe', 'Mamani', 'CI', '00000003', '70000003', 'limpieza@hotelflow.local', 'Limpieza', '$2y$10$ftUNz9.pD3SI//jqaUvopeJyt1LT8KvMd.GMxcf3MT2.dE2rJGgrS', 1, TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 60 DAY), '09:00:00')),
-(4, 'Carlos', 'Mendoza', 'Rivero', 'CI', '00000004', '70000004', 'carlos.mendoza@hotelflow.local', 'Recepcionista', '$2y$10$cG/hHmwIu5cUZ92izmDbUOpTpAh7P2Muv69ys7eJQkdQZlffLPD9C', 1, TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 60 DAY), '09:00:00')),
-(5, 'Rosa', 'Choque', 'Apaza', 'CI', '00000005', '70000005', 'rosa.choque@hotelflow.local', 'Limpieza', '$2y$10$ftUNz9.pD3SI//jqaUvopeJyt1LT8KvMd.GMxcf3MT2.dE2rJGgrS', 1, TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 60 DAY), '09:00:00'));
+(1, 'Admin', 'Sistema', NULL, 'CI', '00000001', NULL, 'admin@hotelflow.local', 'Administrador', '$2y$12$NwIRkN8zoCutZQlIL7.DVODg14R0QXWx3wqkDgCJHm2Nn66M2VjJ.', 1, TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 60 DAY), '09:00:00')),
+(2, 'Ana', 'Torrez', 'Vega', 'CI', '00000002', '70000002', 'recepcion@hotelflow.local', 'Recepcionista', '$2y$12$EJEg.XJIBMe1zrrSHKWbCOsV/7qfwYtV5D286/zQAhnwTxgXUUw7u', 1, TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 60 DAY), '09:00:00')),
+(3, 'Luis', 'Quispe', 'Mamani', 'CI', '00000003', '70000003', 'limpieza@hotelflow.local', 'Limpieza', '$2y$12$aTSLN7p.NUhNhVZaSdjlaOo/.SYZnBWq7LdfUubGf37ZnnMD0Dv0W', 1, TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 60 DAY), '09:00:00')),
+(4, 'Carlos', 'Mendoza', 'Rivero', 'CI', '00000004', '70000004', 'carlos.mendoza@hotelflow.local', 'Recepcionista', '$2y$12$EJEg.XJIBMe1zrrSHKWbCOsV/7qfwYtV5D286/zQAhnwTxgXUUw7u', 1, TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 60 DAY), '09:00:00')),
+(5, 'Rosa', 'Choque', 'Apaza', 'CI', '00000005', '70000005', 'rosa.choque@hotelflow.local', 'Limpieza', '$2y$12$aTSLN7p.NUhNhVZaSdjlaOo/.SYZnBWq7LdfUubGf37ZnnMD0Dv0W', 1, TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 60 DAY), '09:00:00'));
 
 -- El Administrador tiene todos los permisos asignados; los demás roles los obtienen por cargo (AuthorizationService)
 INSERT INTO `permiso_usuario` (`idpermiso`, `idusuario`)
