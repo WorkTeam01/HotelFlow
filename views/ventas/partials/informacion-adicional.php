@@ -28,7 +28,7 @@
             <?php if (!$esActiva) : ?>
                 <div class="alert alert-warning <?= !empty($venta['observacion']) ? 'mt-3 mb-0' : ''; ?>">
                     <i class="icon fas fa-info-circle"></i>
-                    Esta venta fue anulada el <?= date('d/m/Y H:i', strtotime($venta['fechaactualizacion'])); ?>.
+                    Esta venta fue anulada<?= !empty($venta['fechaactualizacion']) ? ' el ' . date('d/m/Y H:i', strtotime($venta['fechaactualizacion'])) : ''; ?>.
                     El stock de los productos fue restaurado.
                 </div>
             <?php endif; ?>

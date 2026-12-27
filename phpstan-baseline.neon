@@ -1033,12 +1033,6 @@ parameters:
 			path: views/ventas/partials/informacion-adicional.php
 
 		-
-			message: '#^Variable \$venta might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: views/ventas/partials/informacion-adicional.php
-
-		-
 			message: '#^Variable \$controller might not be defined\.$#'
 			identifier: variable.undefined
 			count: 1
