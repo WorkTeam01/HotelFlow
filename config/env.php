@@ -95,5 +95,6 @@ function env($key, $default = null)
 try {
     loadEnv(__DIR__ . '/../.env');
 } catch (Exception $e) {
-    die('Error al cargar el archivo .env: ' . $e->getMessage());
+    echo 'Error al cargar el archivo .env: ' . $e->getMessage();
+    exit(1);
 }
