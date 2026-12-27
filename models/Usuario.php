@@ -617,35 +617,6 @@ class Usuario
     }
 
     /**
-     * Verifica las credenciales de un usuario para el login
-     * 
-     * @param string $correo Correo electrónico
-     * @param string $clave Contraseña
-     * @return array|bool Datos del usuario si las credenciales son correctas, False en caso contrario
-     */
-    public function login($correo, $clave)
-    {
-        try {
-            $query = "SELECT * FROM {$this->tabla} WHERE correo = :correo AND estado = 1";
-            $stmt = $this->conexion->prepare($query);
-            $stmt->bindParam(':correo', $correo, PDO::PARAM_STR);
-            $stmt->execute();
-
-            $usuario = $stmt->fetch(PDO::FETCH_ASSOC);
-
-            if ($usuario && password_verify($clave, $usuario['clave'])) {
-                return $usuario;
-            }
-
-            return false;
-        } catch (PDOException $e) {
-            error_log('[' . static::class . '] ' . $e->getMessage());
-            $this->lastError = 'Ocurrió un error inesperado. Intente nuevamente.';
-            return false;
-        }
-    }
-
-    /**
      * Valida los datos del usuario antes de crear o actualizar
      * 
      * @param array $datos Datos del usuario
