@@ -37,7 +37,10 @@ class Usuario
      * no existe, evitando enumeración de usuarios por timing en el login.
      * @var string
      */
-    private const HASH_DUMMY = '$2y$10$abcdefghijklmnopqrstuuOeIrPNwr0zYQK5qJZ0YQK5qJZ0YQK5q';
+    private const HASH_DUMMY = '$2y$12$YtXaT4nC82ORNfx.NHXh8eEVaYaoZdWLtekD6MZG5dNuq8CWYJDTK';
+
+    /** Coste fijo de bcrypt: el de HASH_DUMMY debe coincidir para no delatar usuarios inexistentes. */
+    private const OPCIONES_HASH = ['cost' => 12];
 
     /**
      * Constructor de la clase
@@ -131,7 +134,7 @@ class Usuario
     {
         try {
             // Encriptar la contraseña
-            $clave_hash = password_hash($datos['clave'], PASSWORD_DEFAULT);
+            $clave_hash = password_hash($datos['clave'], PASSWORD_BCRYPT, self::OPCIONES_HASH);
 
             $query = "INSERT INTO {$this->tabla} (nombre, apellidop, apellidom, tipodocumento, numdocumento, 
                       direccion, telefono, correo, cargo, clave, imagen, estado) 
@@ -256,15 +259,17 @@ class Usuario
      * 
      * @param int $id ID del usuario
      * @param string $clave Nueva contraseña
+     * @param bool $conservarFecha No marcar `fechaactualizacion` (el usuario no cambió nada)
      * @return bool True si se actualizó correctamente, False en caso contrario
      */
-    public function actualizarClave($id, $clave)
+    public function actualizarClave($id, $clave, bool $conservarFecha = false)
     {
         try {
             // Encriptar la nueva contraseña
-            $clave_hash = password_hash($clave, PASSWORD_DEFAULT);
+            $clave_hash = password_hash($clave, PASSWORD_BCRYPT, self::OPCIONES_HASH);
 
-            $query = "UPDATE {$this->tabla} SET clave = :clave WHERE idusuario = :id";
+            $fecha = $conservarFecha ? ', fechaactualizacion = fechaactualizacion' : '';
+            $query = "UPDATE {$this->tabla} SET clave = :clave{$fecha} WHERE idusuario = :id";
             $stmt = $this->conexion->prepare($query);
             $stmt->bindParam(':clave', $clave_hash, PDO::PARAM_STR);
             $stmt->bindParam(':id', $id, PDO::PARAM_INT);
@@ -462,6 +467,21 @@ class Usuario
     }
 
     /**
+     * Migra el hash al coste vigente aprovechando que la contraseña ya fue verificada.
+     * Si falla, el login continúa y se reintenta la próxima vez.
+     */
+    private function actualizarHashSiHaceFalta(array $usuario, string $clave): void
+    {
+        try {
+            if (password_needs_rehash($usuario['clave'], PASSWORD_BCRYPT, self::OPCIONES_HASH)) {
+                $this->actualizarClave($usuario['idusuario'], $clave, true);
+            }
+        } catch (Throwable $e) {
+            error_log('[' . static::class . '] ' . $e->getMessage());
+        }
+    }
+
+    /**
      * Verifica las credenciales de un usuario por correo electrónico
      * 
      * @param string $correo Correo electrónico del usuario
@@ -485,6 +505,7 @@ class Usuario
             $credencial_valida = password_verify($clave, $hash_para_verificar);
 
             if ($usuario && $credencial_valida) {
+                $this->actualizarHashSiHaceFalta($usuario, $clave);
                 return $usuario;
             }
 
@@ -518,6 +539,7 @@ class Usuario
             $credencial_valida = password_verify($clave, $hash_para_verificar);
 
             if ($usuario && $credencial_valida) {
+                $this->actualizarHashSiHaceFalta($usuario, $clave);
                 return $usuario;
             }
 
