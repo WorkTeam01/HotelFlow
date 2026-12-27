@@ -6,7 +6,7 @@
 
 **Sistema integral para la administración de establecimientos hoteleros**
 
-[![Versión](https://img.shields.io/badge/Versión-1.11.0-blue?style=flat-square)](CHANGELOG.md)
+[![Versión](https://img.shields.io/badge/Versión-1.11.1-blue?style=flat-square)](CHANGELOG.md)
 [![CI](https://github.com/WorkTeam01/HotelFlow/actions/workflows/ci.yml/badge.svg)](https://github.com/WorkTeam01/HotelFlow/actions/workflows/ci.yml)
 [![PHP](https://img.shields.io/badge/PHP-8.4+-777BB4?style=flat-square&logo=php&logoColor=white)](https://php.net)
 [![MariaDB](https://img.shields.io/badge/MariaDB-10.4+-003545?style=flat-square&logo=mariadb&logoColor=white)](https://mariadb.org)

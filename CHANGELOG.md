@@ -7,6 +7,8 @@ y este proyecto usa [Versionado Semántico](https://semver.org/lang/es/) (sin pr
 
 ## [Unreleased]
 
+## [1.11.1] - 2026-12-27
+
 ### Security
 
 - El login rehashea la contraseña solo si el hash guardado sigue siendo el que se verificó: un cambio de contraseña simultáneo ya no puede revertirse.
@@ -675,7 +677,8 @@ ALTER TABLE `recepcion` ADD KEY `idx_recepcion_estado_entrada` (`estado`,`fechae
 
 - Sin credenciales, datos personales ni información de negocio real en el código versionado; `.env` fuera del control de versiones.
 
-[Unreleased]: https://github.com/WorkTeam01/HotelFlow/compare/1.11.0...HEAD
+[Unreleased]: https://github.com/WorkTeam01/HotelFlow/compare/1.11.1...HEAD
+[1.11.1]: https://github.com/WorkTeam01/HotelFlow/compare/1.11.0...1.11.1
 [1.11.0]: https://github.com/WorkTeam01/HotelFlow/compare/1.10.0...1.11.0
 [1.10.0]: https://github.com/WorkTeam01/HotelFlow/compare/1.9.3...1.10.0
 [1.9.3]: https://github.com/WorkTeam01/HotelFlow/compare/1.9.2...1.9.3
