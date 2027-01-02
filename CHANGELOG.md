@@ -7,6 +7,26 @@ y este proyecto usa [Versionado Semántico](https://semver.org/lang/es/) (sin pr
 
 ## [Unreleased]
 
+## [1.12.0] - 2027-01-02
+
+### Cambiado
+
+- El panel de Recepción cuenta como salidas pendientes también las atrasadas.
+- Los ingresos de recepción del dashboard son lo cobrado cada día, no lo cargado a las estancias creadas ese día.
+- TCPDF 6.10.1. El teléfono de los recibos se configura con `EMPRESA_TELEFONO`.
+
+### Corregido
+
+- Editar fechas o cambiar de habitación podía pisar una reserva confirmada en ese mismo momento.
+- Desde las 20:00, limpieza proponía la fecha del día siguiente.
+- Un cambio de cargo no regía hasta volver a iniciar sesión.
+- Dos cambios simultáneos podían sacar del estado «retirado» a un equipaje.
+- El recibo de equipaje imprimía un teléfono ficticio.
+
+### Eliminado
+
+- `Usuario::login()`, sin llamadores.
+
 ## [1.11.1] - 2026-12-27
 
 ### Security
@@ -677,7 +697,8 @@ ALTER TABLE `recepcion` ADD KEY `idx_recepcion_estado_entrada` (`estado`,`fechae
 
 - Sin credenciales, datos personales ni información de negocio real en el código versionado; `.env` fuera del control de versiones.
 
-[Unreleased]: https://github.com/WorkTeam01/HotelFlow/compare/1.11.1...HEAD
+[Unreleased]: https://github.com/WorkTeam01/HotelFlow/compare/1.12.0...HEAD
+[1.12.0]: https://github.com/WorkTeam01/HotelFlow/compare/1.11.1...1.12.0
 [1.11.1]: https://github.com/WorkTeam01/HotelFlow/compare/1.11.0...1.11.1
 [1.11.0]: https://github.com/WorkTeam01/HotelFlow/compare/1.10.0...1.11.0
 [1.10.0]: https://github.com/WorkTeam01/HotelFlow/compare/1.9.3...1.10.0
