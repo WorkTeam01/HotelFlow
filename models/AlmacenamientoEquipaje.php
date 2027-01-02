@@ -370,7 +370,9 @@ class AlmacenamientoEquipaje
                 $query .= ", fechasalida = :fechasalida";
             }
 
-            $query .= " WHERE idalmacen = :id";
+            // La condición va en el propio UPDATE: dos cambios simultáneos no pueden
+            // sacar del estado final a un equipaje ya retirado
+            $query .= " WHERE idalmacen = :id AND estado <> 'retirado'";
 
             $stmt = $this->conexion->prepare($query);
             $stmt->bindParam(':estado', $nuevo_estado, PDO::PARAM_STR);
@@ -381,7 +383,12 @@ class AlmacenamientoEquipaje
                 $stmt->bindParam(':fechasalida', $fechaSalida, PDO::PARAM_STR);
             }
 
-            return $stmt->execute();
+            $stmt->execute();
+            if ($stmt->rowCount() === 0) {
+                $this->lastError = 'El equipaje ya fue retirado o no existe.';
+                return false;
+            }
+            return true;
         } catch (PDOException $e) {
             error_log('[' . static::class . '] ' . $e->getMessage());
             $this->lastError = 'Ocurrió un error inesperado. Intente nuevamente.';
