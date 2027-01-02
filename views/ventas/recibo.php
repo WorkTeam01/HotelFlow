@@ -130,7 +130,7 @@ try {
     $empresa = [
         'nombre' => htmlspecialchars(strtoupper($APP_NAME), ENT_QUOTES, 'UTF-8'),
         'direccion' => 'Santa Cruz - Bolivia',
-        'telefono' => '+591 74691060'
+        'telefono' => htmlspecialchars((require __DIR__ . '/../../config/config.php')['empresa']['telefono'], ENT_QUOTES, 'UTF-8')
     ];
 
     // Convertir monto a literal con manejo de errores

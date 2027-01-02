@@ -801,11 +801,10 @@ class AlmacenamientoEquipajeController
 
         // Agregar datos adicionales específicos para el PDF
         $app_name = $GLOBALS['APP_NAME'] ?? 'HotelFlow';
+        $config = require __DIR__ . '/../../config/config.php';
         $datos['empresa'] = [
             'nombre' => strtoupper($app_name),
-            'direccion' => 'Dirección de la empresa',
-            'telefono' => '+1234567890',
-            'email' => 'contacto@empresa.com'
+            'telefono' => $config['empresa']['telefono']
         ];
 
         $datos['fecha_actual'] = date('d/m/Y');
