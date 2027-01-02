@@ -134,6 +134,8 @@ cp .env.example .env
 
 Edita el archivo `.env` recién creado con tu configuración de base de datos y la URL de la aplicación.
 
+El teléfono que imprimen los recibos se define en `EMPRESA_TELEFONO`.
+
 ### 4. Establecer permisos
 
 ```bash
@@ -183,7 +185,7 @@ HotelFlow/
 
 - PHP 8.4+ con arquitectura MVC
 - PDO para acceso a datos
-- TCPDF 6.7.5 para generación de PDF
+- TCPDF 6.10.1 para generación de PDF
 - Sistema de sesiones con RBAC
 
 **Frontend**
