@@ -120,15 +120,28 @@ class Recepcion
      */
     private function getByIdForUpdate($id)
     {
-        $stmt = $this->conexion->prepare("SELECT idrecepcion FROM {$this->tabla} WHERE idrecepcion = :id FOR UPDATE");
+        return $this->bloquearFila($id) ? $this->getById($id) : false;
+    }
+
+    /**
+     * Bloquea la recepción y devuelve solo sus columnas propias, sin lecturas sin bloqueo.
+     * Con REPEATABLE READ la primera de ellas fija la foto de la transacción: antes de
+     * revisar solapes debe estar bloqueada también la habitación, o no se verían las
+     * reservas confirmadas mientras se esperaba ese bloqueo.
+     *
+     * @param int $id ID de la recepción
+     * @return array|bool
+     */
+    private function bloquearFila($id)
+    {
+        $stmt = $this->conexion->prepare(
+            "SELECT idrecepcion, idhabitacion, estado, fechaentrada, fechasalida_prevista
+             FROM {$this->tabla} WHERE idrecepcion = :id FOR UPDATE"
+        );
         $stmt->bindParam(':id', $id, PDO::PARAM_INT);
         $stmt->execute();
 
-        if (!$stmt->fetch(PDO::FETCH_ASSOC)) {
-            return false;
-        }
-
-        return $this->getById($id);
+        return $stmt->fetch(PDO::FETCH_ASSOC);
     }
 
     /**
@@ -383,7 +396,7 @@ class Recepcion
             $this->conexion->beginTransaction();
 
             // Orden canónico de bloqueo: recepcion -> habitaciones
-            $recepcion_anterior = $this->getByIdForUpdate($id);
+            $recepcion_anterior = $this->bloquearFila($id);
 
             // El estado se revalida con la fila bloqueada: un check-out o una cancelación
             // concurrentes pueden haber cerrado la estancia después de la lectura del controlador
@@ -695,7 +708,7 @@ class Recepcion
         try {
             $this->conexion->beginTransaction();
 
-            $recepcion = $this->getByIdForUpdate($id);
+            $recepcion = $this->bloquearFila($id);
             if (!$recepcion) {
                 $this->conexion->rollBack();
                 $this->lastError = 'Recepción no encontrada.';
@@ -1106,8 +1119,8 @@ class Recepcion
     }
 
     /**
-     * Salidas previstas para hoy: estancias en curso cuya fecha de salida prevista
-     * cae hoy. Ordenadas por hora de salida.
+     * Salidas pendientes: estancias en curso cuya salida prevista es hoy o ya pasó.
+     * Ordenadas por fecha de salida, las más atrasadas primero.
      *
      * @return array
      */
@@ -1122,7 +1135,7 @@ class Recepcion
                       LEFT JOIN persona p ON r.idcliente = p.idpersona
                       LEFT JOIN habitaciones h ON r.idhabitacion = h.id_habitacion
                       LEFT JOIN pisos piso ON h.idpiso = piso.idpiso
-                      WHERE r.estado = 'en_curso' AND r.fechasalida_prevista >= CURDATE() AND r.fechasalida_prevista < CURDATE() + INTERVAL 1 DAY
+                      WHERE r.estado = 'en_curso' AND r.fechasalida_prevista < CURDATE() + INTERVAL 1 DAY
                       ORDER BY r.fechasalida_prevista ASC";
             $stmt = $this->conexion->prepare($query);
             $stmt->execute();
@@ -1278,7 +1291,7 @@ class Recepcion
                     (SELECT COUNT(*) FROM {$this->tabla}
                      WHERE estado = 'reservado' AND fechaentrada >= CURDATE() AND fechaentrada < CURDATE() + INTERVAL 1 DAY) AS llegadas,
                     (SELECT COUNT(*) FROM {$this->tabla}
-                     WHERE estado = 'en_curso' AND fechasalida_prevista >= CURDATE() AND fechasalida_prevista < CURDATE() + INTERVAL 1 DAY) AS salidas"
+                     WHERE estado = 'en_curso' AND fechasalida_prevista < CURDATE() + INTERVAL 1 DAY) AS salidas"
             );
             $pend = $stmt->fetch(PDO::FETCH_ASSOC) ?: ['llegadas' => 0, 'salidas' => 0];
             $base['llegadas_pendientes'] = (int) $pend['llegadas'];

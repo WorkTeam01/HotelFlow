@@ -561,11 +561,14 @@ class Dashboard
         try {
             // 1. Ingresos de recepción por día
             $stmt = $this->conexion->prepare("
-                SELECT DATE(fechacreacion) as dia, COALESCE(SUM(montototal), 0) as total
-                FROM recepcion
-                WHERE fechacreacion >= :fecha_inicio AND fechacreacion < :fecha_fin
-                AND estado IN ('en_curso', 'finalizado')
-                GROUP BY DATE(fechacreacion)
+                SELECT DATE(p.fechacreacion) as dia, COALESCE(SUM(CASE
+                    WHEN p.tipo = 'pago' THEN p.montototal
+                    WHEN p.tipo = 'reverso' AND og.tipo = 'pago' THEN -p.montototal
+                    ELSE 0 END), 0) AS total
+                FROM pagos p LEFT JOIN pagos og ON og.id_pago = p.id_pago_reversado
+                WHERE p.fechacreacion >= :fecha_inicio AND p.fechacreacion < :fecha_fin
+                AND p.idrecepcion IS NOT NULL
+                GROUP BY DATE(p.fechacreacion)
             ");
             $stmt->bindParam(':fecha_inicio', $fecha_inicio);
             $stmt->bindParam(':fecha_fin', $fin_exclusivo);
@@ -1071,10 +1074,13 @@ class Dashboard
 
             // Ingresos de recepción
             $stmt = $this->conexion->prepare("
-            SELECT COALESCE(SUM(montototal), 0) as ingresos_recepcion
-            FROM recepcion
-            WHERE fechacreacion BETWEEN :fecha_inicio AND :fecha_fin
-            AND estado IN ('en_curso', 'finalizado')
+            SELECT COALESCE(SUM(CASE
+                    WHEN p.tipo = 'pago' THEN p.montototal
+                    WHEN p.tipo = 'reverso' AND og.tipo = 'pago' THEN -p.montototal
+                    ELSE 0 END), 0) AS ingresos_recepcion
+                FROM pagos p LEFT JOIN pagos og ON og.id_pago = p.id_pago_reversado
+            WHERE p.fechacreacion BETWEEN :fecha_inicio AND :fecha_fin
+            AND p.idrecepcion IS NOT NULL
         ");
             $stmt->bindParam(':fecha_inicio', $fecha_inicio);
             $stmt->bindParam(':fecha_fin', $fecha_fin);
