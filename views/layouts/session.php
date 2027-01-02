@@ -133,19 +133,21 @@ function usuarioSigueActivo()
     }
     try {
         require_once __DIR__ . '/../../config/conexion.php';
-        $stmt = Conexion::getInstance()->getConnection()->prepare('SELECT estado FROM usuarios WHERE idusuario = :id');
+        $stmt = Conexion::getInstance()->getConnection()->prepare('SELECT estado, cargo FROM usuarios WHERE idusuario = :id');
         $stmt->bindValue(':id', (int)$_SESSION['usuario_id'], PDO::PARAM_INT);
         $stmt->execute();
-        $estado = $stmt->fetchColumn();
+        $usuario = $stmt->fetch(PDO::FETCH_ASSOC);
     } catch (Throwable $e) {
         error_log('[session] No se pudo verificar el estado del usuario: ' . $e->getMessage());
         return true; // fail-open ante fallo de infraestructura, como el rate-limit de login
     }
-    if ((int)$estado !== 1) {
+    if (!$usuario || (int)$usuario['estado'] !== 1) {
         session_unset();
         session_destroy();
         return false;
     }
+    // Un cambio de cargo rige desde la siguiente petición, sin esperar a un nuevo login
+    $_SESSION['usuario_cargo'] = $usuario['cargo'];
     return true;
 }
 
