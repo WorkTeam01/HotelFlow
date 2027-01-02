@@ -13,7 +13,7 @@ $(document).ready(function () {
     initializeSelect2();
 
     // Establecer fecha de hoy por defecto en el campo fecha
-    const hoy = new Date().toISOString().split('T')[0];
+    const hoy = fechaLocal();
     $('#fecha').val(hoy);
 
     // Establecer hora actual por defecto en el campo hora
@@ -61,7 +61,7 @@ $(document).ready(function () {
             success: function (response) {
                 if (response.success) {
                     // Establecer fecha y hora actuales
-                    const hoy = new Date().toISOString().split('T')[0];
+                    const hoy = fechaLocal();
                     $('#fecha').val(hoy);
 
                     const ahora = new Date();

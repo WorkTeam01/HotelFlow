@@ -105,7 +105,7 @@ function initDataTable(selector, opciones) {
             }, {
                 extend: 'pdf',
                 title: tituloCompleto,
-                filename: o.archivo + '_' + new Date().toISOString().slice(0, 10),
+                filename: o.archivo + '_' + fechaLocal(),
                 pageSize: 'LETTER',
                 orientation: o.orientacion,
                 exportOptions: { columns: o.columnas },

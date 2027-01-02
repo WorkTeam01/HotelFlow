@@ -15,6 +15,12 @@
  * @param {string} tone - Nombre del tono sin el prefijo (ej. 'primary', 'danger-dark')
  * @returns {string} Color en formato hex (ej. '#007bff'); '' si no existe el tono
  */
+/** Fecha local en Y-m-d: toISOString() la da en UTC y de noche adelanta un día. */
+function fechaLocal(fecha = new Date()) {
+    const dos = (n) => String(n).padStart(2, '0');
+    return `${fecha.getFullYear()}-${dos(fecha.getMonth() + 1)}-${dos(fecha.getDate())}`;
+}
+
 function themeColor(tone) {
     // Respaldo por si la página no cargó tokens.css (misma paleta)
     const fallbacks = {
